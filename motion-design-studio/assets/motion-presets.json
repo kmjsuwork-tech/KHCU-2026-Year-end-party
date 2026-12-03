@@ -1,0 +1,345 @@
+{
+  "_note": "Recommended defaults generated from the module specs. Original-site values were NOT verified. Use config-schema.json options only.",
+  "modules": [
+    {
+      "id": "M01",
+      "name": "Kinetic Editorial",
+      "slug": "kinetic-editorial",
+      "trigger": "load",
+      "defaults": {
+        "intensity": 50,
+        "speed": 1,
+        "duration": 1.2,
+        "stagger": 0.04,
+        "easing": "outCubic",
+        "quality": "medium",
+        "reducedMotion": "auto",
+        "seed": 1
+      },
+      "source": "unverified; recommended default"
+    },
+    {
+      "id": "M02",
+      "name": "Liquid Refraction",
+      "slug": "liquid-refraction",
+      "trigger": "pointer",
+      "defaults": {
+        "intensity": 50,
+        "speed": 1,
+        "duration": 1.2,
+        "stagger": 0.04,
+        "easing": "outCubic",
+        "quality": "medium",
+        "reducedMotion": "auto",
+        "seed": 1
+      },
+      "source": "unverified; recommended default"
+    },
+    {
+      "id": "M03",
+      "name": "Particle Constellation",
+      "slug": "particle-constellation",
+      "trigger": "load",
+      "defaults": {
+        "intensity": 50,
+        "speed": 1,
+        "duration": 1.2,
+        "stagger": 0.04,
+        "easing": "outCubic",
+        "quality": "medium",
+        "reducedMotion": "auto",
+        "seed": 1
+      },
+      "source": "unverified; recommended default"
+    },
+    {
+      "id": "M04",
+      "name": "Brutalist Glitch Broadcast",
+      "slug": "brutalist-glitch-broadcast",
+      "trigger": "hover",
+      "defaults": {
+        "intensity": 50,
+        "speed": 1,
+        "duration": 1.2,
+        "stagger": 0.04,
+        "easing": "linear",
+        "quality": "medium",
+        "reducedMotion": "auto",
+        "seed": 1
+      },
+      "source": "unverified; recommended default"
+    },
+    {
+      "id": "M05",
+      "name": "Cinematic Spatial Scroll",
+      "slug": "cinematic-spatial-scroll",
+      "trigger": "scroll (진행률 0..1)",
+      "defaults": {
+        "intensity": 50,
+        "speed": 1,
+        "duration": 1.2,
+        "stagger": 0.04,
+        "easing": "outCubic",
+        "quality": "medium",
+        "reducedMotion": "auto",
+        "seed": 1
+      },
+      "source": "unverified; recommended default"
+    },
+    {
+      "id": "M06",
+      "name": "Elastic Infinite Grid",
+      "slug": "elastic-infinite-grid",
+      "trigger": "drag",
+      "defaults": {
+        "intensity": 50,
+        "speed": 1,
+        "duration": 1.2,
+        "stagger": 0.04,
+        "easing": "outCubic",
+        "quality": "medium",
+        "reducedMotion": "auto",
+        "seed": 1
+      },
+      "source": "unverified; recommended default"
+    },
+    {
+      "id": "M07",
+      "name": "Holographic Lenticular",
+      "slug": "holographic-lenticular",
+      "trigger": "pointer",
+      "defaults": {
+        "intensity": 50,
+        "speed": 1,
+        "duration": 1.2,
+        "stagger": 0.04,
+        "easing": "outCubic",
+        "quality": "medium",
+        "reducedMotion": "auto",
+        "seed": 1
+      },
+      "source": "unverified; recommended default"
+    },
+    {
+      "id": "M08",
+      "name": "Generative Flow Field",
+      "slug": "generative-flow-field",
+      "trigger": "load",
+      "defaults": {
+        "intensity": 50,
+        "speed": 1,
+        "duration": 1.2,
+        "stagger": 0.04,
+        "easing": "outCubic",
+        "quality": "medium",
+        "reducedMotion": "auto",
+        "seed": 1
+      },
+      "source": "unverified; recommended default"
+    },
+    {
+      "id": "M09",
+      "name": "Morphing SVG Blueprint",
+      "slug": "morphing-svg-blueprint",
+      "trigger": "load",
+      "defaults": {
+        "intensity": 50,
+        "speed": 1,
+        "duration": 1.2,
+        "stagger": 0.04,
+        "easing": "inOutCubic",
+        "quality": "medium",
+        "reducedMotion": "auto",
+        "seed": 1
+      },
+      "source": "unverified; recommended default"
+    },
+    {
+      "id": "M10",
+      "name": "Spatial Cards",
+      "slug": "spatial-cards",
+      "trigger": "hover",
+      "defaults": {
+        "intensity": 50,
+        "speed": 1,
+        "duration": 1.2,
+        "stagger": 0.04,
+        "easing": "inOutCubic",
+        "quality": "medium",
+        "reducedMotion": "auto",
+        "seed": 1
+      },
+      "source": "unverified; recommended default"
+    },
+    {
+      "id": "M11",
+      "name": "Pixel Dither Future",
+      "slug": "pixel-dither-future",
+      "trigger": "load",
+      "defaults": {
+        "intensity": 50,
+        "speed": 1,
+        "duration": 1.2,
+        "stagger": 0.04,
+        "easing": "outCubic",
+        "quality": "medium",
+        "reducedMotion": "auto",
+        "seed": 1
+      },
+      "source": "unverified; recommended default"
+    },
+    {
+      "id": "M12",
+      "name": "Gooey Metaball Interface",
+      "slug": "gooey-metaball-interface",
+      "trigger": "hover",
+      "defaults": {
+        "intensity": 50,
+        "speed": 1,
+        "duration": 1.2,
+        "stagger": 0.04,
+        "easing": "outCubic",
+        "quality": "medium",
+        "reducedMotion": "auto",
+        "seed": 1
+      },
+      "source": "unverified; recommended default"
+    },
+    {
+      "id": "M13",
+      "name": "Neon Threads",
+      "slug": "neon-threads",
+      "trigger": "pointer",
+      "defaults": {
+        "intensity": 50,
+        "speed": 1,
+        "duration": 1.2,
+        "stagger": 0.04,
+        "easing": "outCubic",
+        "quality": "medium",
+        "reducedMotion": "auto",
+        "seed": 1
+      },
+      "source": "unverified; recommended default"
+    },
+    {
+      "id": "M14",
+      "name": "Stop-motion Paper Collage",
+      "slug": "stop-motion-paper-collage",
+      "trigger": "load",
+      "defaults": {
+        "intensity": 50,
+        "speed": 1,
+        "duration": 1.2,
+        "stagger": 0.04,
+        "easing": "steps",
+        "quality": "medium",
+        "reducedMotion": "auto",
+        "seed": 1
+      },
+      "source": "unverified; recommended default"
+    },
+    {
+      "id": "M15",
+      "name": "Variable Type Organism",
+      "slug": "variable-type-organism",
+      "trigger": "load",
+      "defaults": {
+        "intensity": 50,
+        "speed": 1,
+        "duration": 1.2,
+        "stagger": 0.04,
+        "easing": "outCubic",
+        "quality": "medium",
+        "reducedMotion": "auto",
+        "seed": 1
+      },
+      "source": "unverified; recommended default"
+    },
+    {
+      "id": "M16",
+      "name": "Lens & Projection",
+      "slug": "lens-projection",
+      "trigger": "pointer",
+      "defaults": {
+        "intensity": 50,
+        "speed": 1,
+        "duration": 1.2,
+        "stagger": 0.04,
+        "easing": "inOutCubic",
+        "quality": "medium",
+        "reducedMotion": "auto",
+        "seed": 1
+      },
+      "source": "unverified; recommended default"
+    },
+    {
+      "id": "M17",
+      "name": "Monolith Minimalism",
+      "slug": "monolith-minimalism",
+      "trigger": "scroll",
+      "defaults": {
+        "intensity": 50,
+        "speed": 1,
+        "duration": 1.2,
+        "stagger": 0.04,
+        "easing": "inOutCubic",
+        "quality": "medium",
+        "reducedMotion": "auto",
+        "seed": 1
+      },
+      "source": "unverified; recommended default"
+    },
+    {
+      "id": "M18",
+      "name": "Audio Reactive Geometry",
+      "slug": "audio-reactive-geometry",
+      "trigger": "audio(마이크 또는 파일)",
+      "defaults": {
+        "intensity": 50,
+        "speed": 1,
+        "duration": 1.2,
+        "stagger": 0.04,
+        "easing": "outCubic",
+        "quality": "medium",
+        "reducedMotion": "auto",
+        "seed": 1
+      },
+      "source": "unverified; recommended default"
+    },
+    {
+      "id": "M19",
+      "name": "Living Rive Interface",
+      "slug": "living-rive-interface",
+      "trigger": "pointer",
+      "defaults": {
+        "intensity": 50,
+        "speed": 1,
+        "duration": 1.2,
+        "stagger": 0.04,
+        "easing": "outCubic",
+        "quality": "medium",
+        "reducedMotion": "auto",
+        "seed": 1
+      },
+      "source": "unverified; recommended default"
+    },
+    {
+      "id": "M20",
+      "name": "Portal View Transition",
+      "slug": "portal-view-transition",
+      "trigger": "click",
+      "defaults": {
+        "intensity": 50,
+        "speed": 1,
+        "duration": 1.2,
+        "stagger": 0.04,
+        "easing": "outExpo",
+        "quality": "medium",
+        "reducedMotion": "auto",
+        "seed": 1
+      },
+      "source": "unverified; recommended default"
+    }
+  ]
+}

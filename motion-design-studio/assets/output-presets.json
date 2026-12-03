@@ -1,0 +1,35 @@
+{
+  "_note": "Recommended defaults. Original-site preset list was not verified (source blocked). Each entry is a spec-based preset.",
+  "web": [
+    { "id": "desktop-web", "label": "Desktop web", "width": 1440, "height": 900, "notes": "Primary layout target" },
+    { "id": "tablet-web", "label": "Tablet web", "width": 834, "height": 1112, "notes": "Reflow, reduce 3D depth" },
+    { "id": "mobile-web", "label": "Mobile web", "width": 375, "height": 812, "notes": "16px gutter, no horizontal scroll" },
+    { "id": "react-app", "label": "React application", "notes": "Wrap implementations in a useEffect that calls destroy()" },
+    { "id": "single-file-html", "label": "Single-file HTML", "notes": "Inline CSS and an ES module inline script" },
+    { "id": "claude-artifact", "label": "Claude Artifact", "notes": "Single HTML page, see artifact-design guidance" },
+    { "id": "interactive-dashboard", "label": "Interactive dashboard", "notes": "Subtle or Refined only; no loops" },
+    { "id": "landing-page", "label": "Landing page", "width": 1440, "height": 900 },
+    { "id": "event-microsite", "label": "Event microsite", "width": 1080, "height": 1920, "notes": "Mobile-first, Expressive allowed" },
+    { "id": "presentation-website", "label": "Presentation website", "width": 1920, "height": 1080, "notes": "Keyboard navigation between slides" }
+  ],
+  "video": [
+    { "id": "16x9", "label": "16:9 landscape", "width": 1920, "height": 1080, "safe": { "x": 0.05, "y": 0.07 } },
+    { "id": "9x16", "label": "9:16 portrait", "width": 1080, "height": 1920, "safe": { "x": 0.06, "top": 0.14, "bottom": 0.20 } },
+    { "id": "1x1", "label": "1:1 square", "width": 1080, "height": 1080, "safe": { "x": 0.06, "y": 0.06 } },
+    { "id": "4x5", "label": "4:5 social feed", "width": 1080, "height": 1350, "safe": { "x": 0.06, "y": 0.06 } },
+    { "id": "3x4", "label": "3:4 portrait", "width": 1080, "height": 1440, "safe": { "x": 0.06, "y": 0.06 } },
+    { "id": "4x3", "label": "4:3 presentation", "width": 1440, "height": 1080, "safe": { "x": 0.06, "y": 0.06 } },
+    { "id": "2x3", "label": "2:3 portrait", "width": 1080, "height": 1620, "safe": { "x": 0.06, "y": 0.08 } },
+    { "id": "21x9", "label": "21:9 ultrawide", "width": 2560, "height": 1080, "safe": { "x": 0.2, "y": 0.1 } },
+    { "id": "seamless-loop", "label": "Seamless loop", "notes": "First and last frame must match" }
+  ],
+  "video_formats": ["MP4", "WebM", "GIF", "PNG sequence"],
+  "fps_default": 30,
+  "gif_max_width": 480,
+  "still": [
+    { "id": "keyframe-still", "label": "Keyframe still", "notes": "Capture at a chosen progress value" },
+    { "id": "thumbnail", "label": "Thumbnail", "width": 1280, "height": 720 },
+    { "id": "open-graph", "label": "Open Graph image", "width": 1200, "height": 630 },
+    { "id": "poster", "label": "Poster", "notes": "User-specified ratio" }
+  ]
+}

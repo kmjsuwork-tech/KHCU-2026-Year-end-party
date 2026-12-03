@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Motion starter</title>
+<style>
+  :root { --bg: #0b0b0f; --fg: #f5f5f5; --accent: #ffd166; }
+  @media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) { --bg: #f5f5f0; --fg: #111; } }
+  :root[data-theme="dark"] { --bg: #0b0b0f; --fg: #f5f5f5; }
+  html, body { margin: 0; background: var(--bg); color: var(--fg); font-family: system-ui, sans-serif; }
+  main { padding: 16px; max-width: 1080px; margin: 0 auto; }
+  .stage { position: relative; min-height: 60vh; overflow: hidden; }
+  .title { font-size: clamp(40px, 9vw, 120px); font-weight: 800; line-height: 0.95; margin: 0; }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <!-- Replace the example markup with the content for the chosen module. -->
+  <section class="stage" id="stage">
+    <h1 class="title" id="title">Motion starter</h1>
+  </section>
+</main>
+<script type="module">
+  // Import the chosen module from assets/implementations/ (copy core.js next to it).
+  // Example: M01 Kinetic Editorial.
+  import { mount } from '../implementations/m01-kinetic-editorial.js';
+  const handle = mount(document.getElementById('title'), { intensity: 50, reducedMotion: 'auto' });
+  // On unmount / route change: handle.destroy();
+</script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "motion-design-studio/config-schema.json",
+  "title": "Motion Design Studio — common motion options",
+  "description": "Shared parameters supported by every module where meaningful. Modules must ignore options that do not apply and must not expose unrelated ones. Values marked 'default' are recommended defaults, not original-source values.",
+  "type": "object",
+  "properties": {
+    "intensity":   { "type": "number", "minimum": 0, "maximum": 100, "default": 60, "description": "Overall motion strength." },
+    "speed":       { "type": "number", "minimum": 0.1, "maximum": 4, "default": 1, "description": "Playback speed multiplier." },
+    "duration":    { "type": "number", "minimum": 0.1, "maximum": 30, "default": 1.2, "description": "Total duration in seconds." },
+    "delay":       { "type": "number", "minimum": 0, "maximum": 10, "default": 0, "description": "Start delay in seconds." },
+    "stagger":     { "type": "number", "minimum": 0, "maximum": 1, "default": 0.04, "description": "Per-element offset in seconds." },
+    "easing":      { "type": "string", "enum": ["linear", "outCubic", "inOutCubic", "outExpo", "outBack", "steps"], "default": "outCubic" },
+    "damping":     { "type": "number", "minimum": 0, "maximum": 100, "default": 26, "description": "Spring damping." },
+    "stiffness":   { "type": "number", "minimum": 1, "maximum": 400, "default": 170, "description": "Spring stiffness." },
+    "mass":        { "type": "number", "minimum": 0.1, "maximum": 10, "default": 1, "description": "Virtual mass." },
+    "amplitude":   { "type": "number", "minimum": 0, "maximum": 3, "default": 1, "description": "Motion magnitude multiplier." },
+    "density":     { "type": "number", "minimum": 0.1, "maximum": 3, "default": 1, "description": "Particle / element density multiplier." },
+    "distortion":  { "type": "number", "minimum": 0, "maximum": 1, "default": 0.5 },
+    "depth":       { "type": "number", "minimum": 0, "maximum": 1, "default": 0.5, "description": "Spatial depth amount." },
+    "glow":        { "type": "number", "minimum": 0, "maximum": 1, "default": 0.4 },
+    "blur":        { "type": "number", "minimum": 0, "maximum": 40, "default": 0 },
+    "direction":   { "type": "integer", "enum": [-1, 1], "default": 1 },
+    "loop":        { "type": "boolean", "default": false },
+    "trigger":     { "type": "string", "enum": ["load", "scroll", "hover", "click", "drag", "audio", "manual"], "default": "load" },
+    "seed":        { "type": "integer", "minimum": 0, "default": 1, "description": "Reproducible randomness seed." },
+    "quality":     { "type": "string", "enum": ["low", "medium", "high", "ultra"], "default": "medium" },
+    "reducedMotion": { "type": "string", "enum": ["auto", "on", "off"], "default": "auto", "description": "auto follows prefers-reduced-motion." }
+  },
+  "additionalProperties": false,
+  "strengthPresets": {
+    "Subtle":       { "intensity": 20, "speed": 0.8, "easing": "outCubic", "loop": false },
+    "Refined":      { "intensity": 40, "speed": 1,   "easing": "outCubic", "loop": false },
+    "Expressive":   { "intensity": 65, "speed": 1.1, "easing": "outBack",  "loop": false },
+    "Cinematic":    { "intensity": 80, "speed": 0.9, "easing": "inOutCubic", "loop": false },
+    "Experimental": { "intensity": 95, "speed": 1.2, "easing": "steps",    "loop": true }
+  }
+}

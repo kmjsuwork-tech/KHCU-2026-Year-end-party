@@ -1,0 +1,132 @@
+{
+  "_note": "Original-site recommended combinations were not verified. These 10 are the specified new presets. Each role has exactly one lead module.",
+  "presets": [
+    {
+      "id": "editorial-glass",
+      "label": "Editorial Glass",
+      "modules": [
+        "M01",
+        "M02"
+      ],
+      "roles": {
+        "Typography": "M01",
+        "Material": "M02"
+      }
+    },
+    {
+      "id": "cyber-broadcast",
+      "label": "Cyber Broadcast",
+      "modules": [
+        "M04",
+        "M11",
+        "M13"
+      ],
+      "roles": {
+        "Motion": "M04",
+        "Material": "M11",
+        "Interaction": "M13"
+      }
+    },
+    {
+      "id": "living-typography",
+      "label": "Living Typography",
+      "modules": [
+        "M01",
+        "M15"
+      ],
+      "roles": {
+        "Typography": "M15",
+        "Motion": "M01"
+      }
+    },
+    {
+      "id": "luxury-spatial",
+      "label": "Luxury Spatial",
+      "modules": [
+        "M07",
+        "M10",
+        "M20"
+      ],
+      "roles": {
+        "Material": "M07",
+        "Structure": "M10",
+        "Motion": "M20"
+      }
+    },
+    {
+      "id": "organic-digital",
+      "label": "Organic Digital",
+      "modules": [
+        "M08",
+        "M12"
+      ],
+      "roles": {
+        "Material": "M12",
+        "Color": "M08"
+      }
+    },
+    {
+      "id": "architectural-cinema",
+      "label": "Architectural Cinema",
+      "modules": [
+        "M05",
+        "M17",
+        "M20"
+      ],
+      "roles": {
+        "Structure": "M17",
+        "Motion": "M05"
+      }
+    },
+    {
+      "id": "technical-intelligence",
+      "label": "Technical Intelligence",
+      "modules": [
+        "M09",
+        "M13"
+      ],
+      "roles": {
+        "Structure": "M09",
+        "Interaction": "M13"
+      }
+    },
+    {
+      "id": "audio-cybernetic",
+      "label": "Audio Cybernetic",
+      "modules": [
+        "M03",
+        "M13",
+        "M18"
+      ],
+      "roles": {
+        "Motion": "M18",
+        "Material": "M03",
+        "Interaction": "M13"
+      }
+    },
+    {
+      "id": "analog-editorial",
+      "label": "Analog Editorial",
+      "modules": [
+        "M01",
+        "M14"
+      ],
+      "roles": {
+        "Typography": "M01",
+        "Motion": "M14"
+      }
+    },
+    {
+      "id": "interactive-character",
+      "label": "Interactive Character",
+      "modules": [
+        "M10",
+        "M19"
+      ],
+      "roles": {
+        "Interaction": "M19",
+        "Structure": "M10"
+      }
+    }
+  ]
+}
