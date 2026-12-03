@@ -24,7 +24,17 @@ Desktop web, Tablet web, Mobile web, React application, Single-file HTML, Claude
 | GIF | 480px 이하 권장 | 색 수 256 제한, 용량 주의 |
 | PNG sequence | 위 비율 | 프레임 번호 zero-padded |
 
-영상 생성 방법: `scripts/capture-keyframes.mjs`로 프레임을 캡처한 뒤 ffmpeg로 인코딩한다. ffmpeg는 이 환경에 기본 설치되어 있지 않을 수 있으며, 없으면 PNG sequence로 출력하고 인코딩 방법을 안내한다.
+영상 생성 방법 (현재 지원): `scripts/render-video.mjs`로 1920×1080 16:9 MP4를 만든다. 가상 시계로 프레임을 정확히 한 장씩 캡처하고 ffmpeg(libx264)로 인코딩한다.
+
+```bash
+NODE_PATH=<playwright>/node_modules node scripts/render-video.mjs --module m01-kinetic-editorial --duration 4 --fps 30 --out renders/m01.mp4
+```
+
+- 출력 해상도는 1920×1080으로 고정. 다른 비율은 아직 지원하지 않는다.
+- fps는 24, 25, 30, 60 중 선택. 기본 30.
+- 입력 이벤트(포인터·스크롤)는 시뮬레이션하지 않는다. 모듈은 기본 트리거(load)로 렌더링된다.
+- ffmpeg가 PATH에 있어야 한다.
+- 미리보기용 키프레임 5장만 필요하면 `scripts/capture-keyframes.mjs`를 쓴다. ffmpeg는 이 환경에 기본 설치되어 있지 않을 수 있으며, 없으면 PNG sequence로 출력하고 인코딩 방법을 안내한다.
 
 ## 정지 이미지
 Keyframe still, Thumbnail (1200×630 또는 1280×720), Open Graph image (1200×630), Poster (사용자 지정 비율).

@@ -74,7 +74,7 @@ Report what you actually tested. Never record an untested check as passed.
 | Which modules are compatible | `references/compatibility-matrix.md` |
 | Visual quality, typography, color | `references/art-direction.md` |
 | Stack, libraries, licensing | `references/technical-guidelines.md` |
-| Output sizes, video, stills | `references/output-formats.md`, `assets/output-presets.json` |
+| Output sizes, video, stills | `references/output-formats.md`, `assets/output-presets.json`; MP4 render: `scripts/render-video.mjs` (1920×1080 only) |
 | Performance and accessibility | `references/performance-accessibility.md` |
 | Testing and scoring | `references/quality-assurance.md` |
 | What was and was not verified | `references/source-manifest.md`, `references/qa-report.md` |
