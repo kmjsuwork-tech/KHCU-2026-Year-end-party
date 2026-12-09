@@ -1,0 +1,564 @@
+<title>TALK BACK Lyric Sync</title>
+<meta name="claude:search" content="A lyric timing tool: load a song file, tap a key at the start of each lyric line while it plays, then fine-tune the times on a zoomable waveform. Exports SRT subtitles and a JSON cue list. Works like a karaoke or subtitle sync editor with draggable markers, nudge buttons, playback speed and an optional beat-grid snap.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a studio tool used for an hour at a time
+   IDEA a subtitle/karaoke sync desk: the song as a strip of tape, lines pinned onto it
+   PICTURE the big "now singing" lyric over a zoomable waveform with draggable line markers
+   COLOUR near-black ground (paper white in light), chrome grey, one hot red for markers and the tap
+   TYPE Black Han Sans for the sung line, Noto Sans KR for everything else
+   LAYOUT transport bar, picture full width, then line list (wide) beside settings/export; phone stacks with a sticky TAP button */
+:root{color-scheme:light dark;--bg:light-dark(#f6f6f4,#0d0d0f);--panel:light-dark(#ffffff,#17171b);--ink:light-dark(#111114,#f1f1f3);--mute:light-dark(#62626b,#9a9aa4);--line:light-dark(#dcdcdf,#2c2c33);--red:light-dark(#e0102a,#ff3348);--redsoft:light-dark(#ffe3e6,#3a1016);--wave:light-dark(#9a9aa4,#5c5c66);--wavehi:light-dark(#2a2a30,#d6d6dc);--seg:light-dark(rgba(224,16,42,.07),rgba(255,51,72,.10))}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;margin:0}
+.wrap{padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px));max-width:1320px;margin:0 auto}
+header{display:flex;flex-wrap:wrap;align-items:end;gap:12px 24px;padding-block:22px 14px}
+h1{font:400 clamp(30px,4vw,44px)/1.05 "Black Han Sans",sans-serif;letter-spacing:-.01em;margin:0;flex:1 1 280px}
+h1 small{display:block;font:500 14px/1.4 "Noto Sans KR",sans-serif;color:var(--mute);margin-top:6px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,.btn{font:500 14px/1 "Noto Sans KR",sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;min-height:40px;padding:0 14px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+button:hover,.btn:hover{border-color:var(--mute)}
+button:focus-visible,.btn:focus-within,input:focus-visible,select:focus-visible{outline:2px solid var(--red);outline-offset:1px}
+button:active{transform:translateY(1px)}
+button.hot{background:var(--red);border-color:var(--red);color:#fff}
+button.on{background:var(--redsoft);border-color:var(--red)}
+.btn input{display:none}
+.stage{background:#0b0b0d;color:#f3f3f5;border-radius:14px;overflow:hidden;border:1px solid #222}
+.now{position:relative;height:clamp(150px,22vw,210px);display:grid;place-items:center;padding:16px 20px;text-align:center}
+.now .cur{font:400 clamp(28px,4.6vw,58px)/1.1 "Black Han Sans",sans-serif;letter-spacing:-.01em;max-width:100%;overflow-wrap:anywhere}
+.now .nxt{position:absolute;left:0;right:0;bottom:12px;font-size:14px;color:#8d8d97;padding:0 16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.now .tc{position:absolute;left:16px;top:12px;font-size:14px;color:#b9b9c2;font-variant-numeric:tabular-nums}
+.now .ln{position:absolute;right:16px;top:12px;font-size:14px;color:#ff3348}
+.wave{position:relative;height:170px;border-top:1px solid #222;touch-action:none}
+.over{position:relative;height:38px;border-top:1px solid #222;cursor:pointer}
+.wave canvas,.over canvas{position:absolute;inset:0;width:100%;height:100%}
+.empty{position:absolute;inset:0;display:grid;place-items:center;color:#8d8d97;font-size:15px;text-align:center;padding:12px;pointer-events:none}
+.stage.drag{outline:3px dashed #ff3348;outline-offset:-6px}
+.transport{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-block:12px}
+.transport .sp{flex:1}
+.tap{font:400 18px/1 "Black Han Sans",sans-serif;min-width:120px;justify-content:center}
+select,input[type=number]{font:16px "Noto Sans KR",sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;min-height:40px;padding:0 8px}
+label.f{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--mute)}
+.main{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;padding-bottom:40px}
+@media(min-width:960px){.main{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+.panel h2{font-size:16px;margin:0 0 10px;font-weight:700}
+.list{max-height:62vh;overflow:auto;margin:0 -14px;border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:34px 92px 92px minmax(0,1fr) auto;gap:6px;align-items:center;padding:6px 14px;border-bottom:1px solid var(--line);cursor:pointer}
+.row.sec{display:block;padding:10px 14px 4px;font-size:13px;color:var(--mute);font-weight:700;cursor:default;border-bottom:0}
+.row .n{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.row input{width:100%;font:15px "Noto Sans KR",sans-serif;font-variant-numeric:tabular-nums;color:var(--ink);background:transparent;border:1px solid transparent;border-radius:6px;padding:6px 4px}
+.row input:hover{border-color:var(--line)}
+.row input.unset{color:var(--mute)}
+.row .tx{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .act{display:flex;gap:4px}
+.row .act button{min-height:32px;padding:0 8px;font-size:13px}
+.row.sel{background:var(--redsoft)}
+.row.sel .n{color:var(--red);font-weight:700}
+.row.live .tx{color:var(--red);font-weight:700}
+.head{display:grid;grid-template-columns:34px 92px 92px minmax(0,1fr) auto;gap:6px;font-size:13px;color:var(--mute);padding:0 14px 6px}
+.side{display:grid;gap:18px;align-content:start}
+.keys{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;font-size:14px;margin:0}
+.keys dt{font-weight:700;white-space:nowrap}
+.keys dd{margin:0;color:var(--mute)}
+kbd{font:600 13px "Noto Sans KR",sans-serif;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 6px;background:var(--bg)}
+.grid2{display:flex;flex-wrap:wrap;gap:10px}
+textarea{width:100%;font:14px/1.45 ui-monospace,Menlo,Consolas,monospace;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;resize:vertical}
+.status{font-size:14px;color:var(--mute);min-height:1.5em;margin:8px 0 0}
+.status.ok{color:light-dark(#0a7d3b,#4ade80)}
+.status.err{color:var(--red)}
+details summary{cursor:pointer;font-weight:700;font-size:16px}
+.note{font-size:13px;color:var(--mute);margin:8px 0 0}
+@media(max-width:640px){.row,.head{grid-template-columns:28px 76px 76px minmax(0,1fr)}.row .act{grid-column:2/-1}.head span:last-child{display:none}.mtap{position:sticky;bottom:0;z-index:5;padding:10px 0 calc(10px + env(safe-area-inset-bottom,0px));background:var(--bg)}.mtap .tap{width:100%;min-height:52px}}
+@media(min-width:641px){.mtap{display:none}}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>TALK BACK 가사 싱크<small>노래를 틀고 각 줄이 시작될 때 <kbd>Space</kbd>를 누르세요. 파형 위 빨간 마커는 끌어서 옮길 수 있습니다.</small></h1>
+  <div class="tools">
+    <label class="btn" id="audioBtn">♪ 노래 불러오기<input type="file" id="audioFile" accept="audio/*"></label>
+    <label class="btn">SRT 불러오기<input type="file" id="srtFile" accept=".srt,.txt,text/plain"></label>
+  </div>
+</header>
+
+<section class="stage" id="stage">
+  <div class="now">
+    <span class="tc" id="tc">0:00.00</span><span class="ln" id="lnum"></span>
+    <div class="cur" id="cur">노래를 불러오세요</div>
+    <div class="nxt" id="nxt"></div>
+  </div>
+  <div class="wave" id="waveBox"><canvas id="wave"></canvas><div class="empty" id="waveEmpty">MP3 파일을 여기로 끌어다 놓거나 “노래 불러오기”를 누르세요</div></div>
+  <div class="over" id="overBox"><canvas id="over"></canvas></div>
+</section>
+
+<div class="transport">
+  <button id="play" class="hot">▶ 재생</button>
+  <button id="back">−2초</button><button id="fwd">+2초</button>
+  <button class="tap" id="tapBtn">TAP</button>
+  <label class="f">속도 <select id="rate"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1×</option></select></label>
+  <label class="f">확대 <select id="zoom"><option value="6">6초</option><option value="12" selected>12초</option><option value="24">24초</option><option value="48">48초</option></select></label>
+  <span class="sp"></span>
+  <button id="undo">↶ 되돌리기</button>
+</div>
+
+<div class="main">
+  <section class="panel">
+    <h2 id="listTitle">줄 목록</h2>
+    <div class="head"><span>#</span><span>시작</span><span>끝</span><span>가사</span><span></span></div>
+    <div class="list" id="list"></div>
+    <div class="mtap"><button class="tap hot" id="tapBtn2">TAP · 다음 줄 시작</button></div>
+  </section>
+
+  <div class="side">
+    <section class="panel">
+      <h2>단축키</h2>
+      <dl class="keys">
+        <dt><kbd>Space</kbd></dt><dd>선택한 줄 시작을 지금 시각으로 찍고 다음 줄로</dd>
+        <dt><kbd>E</kbd></dt><dd>지금 부르는 줄의 끝 찍기</dd>
+        <dt><kbd>P</kbd> / <kbd>Enter</kbd></dt><dd>재생 · 일시정지</dd>
+        <dt><kbd>L</kbd></dt><dd>선택한 줄만 재생 (반복 켜면 루프)</dd>
+        <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>2초 이동</dd>
+        <dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>줄 선택</dd>
+        <dt><kbd>[</kbd> <kbd>]</kbd></dt><dd>선택 줄 시작 ±0.05초 (<kbd>Shift</kbd> ±0.25)</dd>
+        <dt><kbd>Z</kbd></dt><dd>되돌리기</dd>
+      </dl>
+    </section>
+    <section class="panel">
+      <h2>타이밍 설정</h2>
+      <div class="grid2">
+        <label class="f">반응 보정 <input type="number" id="offset" step="0.01" min="0" max="0.5" value="0.12" style="width:80px">초</label>
+        <label class="f">스냅 <select id="snap"><option value="0">끔</option><option value="1">박자</option><option value="2">반박</option><option value="4">1/4박</option></select></label>
+        <button id="loop">반복 끔</button>
+      </div>
+      <p class="note">반응 보정만큼 탭 시각을 앞당깁니다. 박자 그리드는 107.67 BPM, 첫 박 14.14초 기준(자동 분석값)입니다.</p>
+    </section>
+    <section class="panel">
+      <h2>내보내기</h2>
+      <div class="grid2">
+        <button id="saveDb" class="hot">Claude에게 저장</button>
+        <button id="dlSrt">.srt 저장</button>
+        <button id="cpSrt">SRT 복사</button>
+        <button id="cpJson">JSON 복사</button>
+      </div>
+      <p class="status" id="status"></p>
+      <textarea id="out" rows="8" readonly aria-label="SRT 미리보기"></textarea>
+    </section>
+    <section class="panel">
+      <details>
+        <summary>가사 편집</summary>
+        <p class="note">한 줄에 한 가사. <b>[대괄호]</b> 줄은 구간 이름으로만 쓰입니다. 적용해도 같은 순서의 시간은 유지됩니다.</p>
+        <textarea id="lyrics" rows="14"></textarea>
+        <div class="grid2" style="margin-top:8px"><button id="applyLyrics">가사 적용</button></div>
+      </details>
+    </section>
+  </div>
+</div>
+</div>
+
+<script>
+{
+const LYRICS = `[Verse 1]
+들어서자 바뀌는 공기
+Everybody knows the routine
+But you don't even look my way
+그 무심한 눈빛이 신경 쓰여
+No fake smile, no sweet disguise
+You cut right through my alibis
+내가 던진 말에 웃어넘기는 너
+Now that's a little dangerous
+[Pre-Chorus]
+쉽게 읽히지 않는 너의 맘
+한 걸음씩 좁혀지는 거리
+Every little word you throw
+Makes me wanna lose control
+숨기지 마, just let me know
+[Chorus]
+Talk back, talk back
+I like it like that
+뻔한 대답 따윈 재미없잖아
+Push back, push back
+Don't give me what I want
+네 맘대로 해, 그게 더 좋으니까
+Oh, you got that attitude
+Nothing hits me quite like you
+한 발 더 가까이 와
+Talk back, talk back
+I like it like that
+[Post-Chorus]
+Like that, like that
+Say it to my face
+Like that, like that
+Don't you change a thing
+[Verse 2]
+No script, no rules, no predictable moves
+You got your own rhythm, I got my groove
+내가 정한 판을 뒤집는 순간
+오히려 더 끌려, 인정할게 난
+Quick wit, sharp tongue, make it sting
+You don't need a crown to challenge a king
+눈을 맞춰, 피하지 마
+Let's see who gets the last line tonight
+[Pre-Chorus]
+흔들림 없는 너의 그 표정
+내 여유마저 무너뜨려 놔
+Every little word you throw
+Makes me wanna lose control
+숨기지 마, just let me know
+[Chorus]
+Talk back, talk back
+I like it like that
+뻔한 대답 따윈 재미없잖아
+Push back, push back
+Don't give me what I want
+네 맘대로 해, 그게 더 좋으니까
+Oh, you got that attitude
+Nothing hits me quite like you
+한 발 더 가까이 와
+Talk back, talk back
+I like it like that
+[Bridge]
+모두가 듣고 싶은 말만 해
+But you never tell me what I wanna hear
+그 솔직함에 빠져드는 나
+I'd rather have the truth than a pretty little lie
+Oh, say it again
+더 선명하게 나를 흔들어
+[Final Chorus]
+Don't hold back tonight
+I like it like that
+뻔한 대답 따윈 재미없잖아
+Push back, push back
+Don't give me what I want
+네 맘대로 해, 그게 더 좋으니까
+Oh, you got that attitude
+Nothing hits me quite like you
+한 발 더 가까이 와
+Talk back, talk back
+I like it like that
+[Outro]
+Like that, like that
+Say it to my face
+Talk back.
+That's more like it`;
+// rough first-pass times for lines 1-4 (from the verse1 render); everything else starts unset
+const SEED = [[17.48,22.2],[22.6,26.4],[26.96,29.62],[30.1,34.75]];
+const BPM = 107.666, BEAT0 = 14.14, SPB = 60 / BPM;
+const KEY = 'tb-lyric-sync-v1';
+const $ = (id) => document.getElementById(id);
+const audio = new Audio();
+audio.preservesPitch = true;
+
+let items = [];   // {sec} | {text, s, e}
+let sel = 0;      // index into lines()
+let undoStack = [];
+let peaks = null; // {min, max, rate}
+let dur = 0;
+let viewStart = 0;
+let loopOn = false, lineStop = null;
+let savedAt = 0;
+
+const lines = () => items.filter((x) => !x.sec);
+const fmt = (t) => { if (t == null || !isFinite(t)) return ''; const m = Math.floor(t / 60), s = t - m * 60; return m + ':' + (s < 10 ? '0' : '') + s.toFixed(2); };
+const parseT = (v) => { v = String(v).trim(); if (!v) return null; const p = v.split(':'); let t = p.length > 1 ? (+p[0]) * 60 + parseFloat(p[1]) : parseFloat(v); return isFinite(t) ? Math.max(0, Math.round(t * 1000) / 1000) : undefined; };
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+function parseLyrics(txt, keep) {
+  const old = keep ? lines() : [];
+  let k = 0;
+  return txt.split(/\r?\n/).map((l) => l.trim()).filter(Boolean).map((l) => {
+    if (/^\[.*\]$/.test(l)) return { sec: l.slice(1, -1) };
+    const o = old[k++];
+    return { text: l, s: o ? o.s : null, e: o ? o.e : null };
+  });
+}
+function lyricsText() { return items.map((x) => x.sec ? '[' + x.sec + ']' : x.text).join('\n'); }
+
+function snapT(t) {
+  const d = +$('snap').value; if (!d) return t;
+  const g = SPB / d; return Math.round(((Math.round((t - BEAT0) / g) * g) + BEAT0) * 1000) / 1000;
+}
+function endOf(L, i) {
+  if (L[i].e != null) return L[i].e;
+  for (let j = i + 1; j < L.length; j++) if (L[j].s != null) return Math.max(L[i].s + 0.1, L[j].s - 0.04);
+  return L[i].s + 3;
+}
+function liveIndex(t) { const L = lines(); let k = -1; L.forEach((x, i) => { if (x.s != null && x.s <= t + 1e-6) k = i; }); return k; }
+
+function push() { undoStack.push(JSON.stringify(items)); if (undoStack.length > 200) undoStack.shift(); }
+function undo() { const s = undoStack.pop(); if (!s) return say('되돌릴 것이 없어요'); items = JSON.parse(s); changed(); say('되돌렸어요'); }
+
+function persist() { try { localStorage.setItem(KEY, JSON.stringify({ items, savedAt: Date.now(), offset: $('offset').value })); } catch (e) {} }
+function changed() { persist(); renderList(); renderOut(); drawAll(); }
+
+// ---------- list ----------
+function renderList() {
+  const L = lines(); let k = -1;
+  $('list').innerHTML = items.map((x) => {
+    if (x.sec) return '<div class="row sec">' + esc(x.sec) + '</div>';
+    k++;
+    return '<div class="row' + (k === sel ? ' sel' : '') + '" data-i="' + k + '"><span class="n">' + (k + 1) + '</span>' +
+      '<input data-f="s" value="' + fmt(x.s) + '" placeholder="—" aria-label="' + (k + 1) + '번 시작">' +
+      '<input data-f="e" class="' + (x.e == null ? 'unset' : '') + '" value="' + fmt(x.e != null ? x.e : (x.s != null ? endOf(L, k) : null)) + '" placeholder="—" aria-label="' + (k + 1) + '번 끝">' +
+      '<span class="tx" title="' + esc(x.text) + '">' + esc(x.text) + '</span>' +
+      '<span class="act"><button data-a="play">▶</button><button data-a="m">−</button><button data-a="p">+</button></span></div>';
+  }).join('');
+  const done = L.filter((x) => x.s != null).length;
+  $('listTitle').textContent = '줄 목록 · ' + done + ' / ' + L.length + ' 줄 지정됨';
+  markLive(true);
+}
+let lastLive = -2;
+function markLive(force) {
+  const k = liveIndex(audio.currentTime);
+  if (k === lastLive && !force) return; lastLive = k;
+  document.querySelectorAll('.row.live').forEach((r) => r.classList.remove('live'));
+  const r = document.querySelector('.row[data-i="' + k + '"]'); if (r) r.classList.add('live');
+}
+function select(i, scroll) {
+  const L = lines(); sel = Math.max(0, Math.min(L.length - 1, i));
+  document.querySelectorAll('.row.sel').forEach((r) => r.classList.remove('sel'));
+  const r = document.querySelector('.row[data-i="' + sel + '"]');
+  if (r) { r.classList.add('sel'); if (scroll) r.scrollIntoView({ block: 'nearest' }); }
+  if (!playing()) { const s = L[sel].s; if (s != null && (s < viewStart || s > viewStart + span())) viewStart = Math.max(0, s - span() * 0.3); drawAll(); updateNow(); }
+}
+$('list').addEventListener('click', (ev) => {
+  const row = ev.target.closest('.row[data-i]'); if (!row) return;
+  const i = +row.dataset.i, a = ev.target.dataset.a;
+  select(i, false);
+  if (a === 'play') playLine(i);
+  else if (a === 'm' || a === 'p') nudge(i, a === 'm' ? -0.05 : 0.05);
+});
+$('list').addEventListener('change', (ev) => {
+  const f = ev.target.dataset.f; if (!f) return;
+  const i = +ev.target.closest('.row').dataset.i, v = parseT(ev.target.value);
+  if (v === undefined) { say('시간 형식: 1:23.45 또는 83.45', 'err'); renderList(); return; }
+  push(); lines()[i][f] = v; changed();
+});
+
+function nudge(i, d) { const x = lines()[i]; if (x.s == null) return; push(); x.s = Math.max(0, Math.round((x.s + d) * 1000) / 1000); if (x.e != null && x.e < x.s) x.e = null; changed(); }
+
+// ---------- tapping ----------
+function tapTime() { return Math.max(0, audio.currentTime - (+$('offset').value || 0)); }
+function tap() {
+  const L = lines(); if (!L.length) return;
+  push(); L[sel].s = snapT(tapTime());
+  if (L[sel].e != null && L[sel].e <= L[sel].s) L[sel].e = null;
+  const was = sel; changed(); select(was + 1, true);
+  flash();
+}
+function tapEnd() {
+  const k = liveIndex(audio.currentTime); if (k < 0) return say('먼저 시작을 찍어 주세요', 'err');
+  push(); lines()[k].e = snapT(tapTime()); changed(); say((k + 1) + '번 끝을 ' + fmt(lines()[k].e) + '로 지정');
+}
+function flash() { const c = $('cur'); c.animate?.([{ color: '#ff3348' }, { color: '#f3f3f5' }], { duration: 260 }); }
+$('tapBtn').onclick = tap; $('tapBtn2').onclick = tap;
+
+// ---------- audio ----------
+const playing = () => !audio.paused;
+const span = () => +$('zoom').value;
+function togglePlay() { if (!audio.src) return say('먼저 노래를 불러오세요', 'err'); lineStop = null; playing() ? audio.pause() : audio.play().catch(() => {}); }
+function seek(t) { audio.currentTime = Math.max(0, Math.min(dur || 0, t)); if (!playing()) { if (t < viewStart || t > viewStart + span()) viewStart = Math.max(0, t - span() * 0.3); drawAll(); updateNow(); } }
+function playLine(i) {
+  const L = lines(), x = L[i]; if (!audio.src) return say('먼저 노래를 불러오세요', 'err');
+  if (x.s == null) return say('이 줄은 아직 시작이 없어요', 'err');
+  lineStop = { i, a: Math.max(0, x.s - 0.3), b: endOf(L, i) + 0.15 };
+  audio.currentTime = lineStop.a; audio.play().catch(() => {});
+}
+audio.addEventListener('play', () => { $('play').textContent = '❚❚ 일시정지'; loop(); });
+audio.addEventListener('pause', () => { $('play').textContent = '▶ 재생'; drawAll(); updateNow(); });
+$('play').onclick = togglePlay;
+$('back').onclick = () => seek(audio.currentTime - 2);
+$('fwd').onclick = () => seek(audio.currentTime + 2);
+$('rate').onchange = () => { audio.playbackRate = +$('rate').value; };
+$('zoom').onchange = () => drawAll();
+$('undo').onclick = undo;
+$('loop').onclick = () => { loopOn = !loopOn; $('loop').textContent = loopOn ? '반복 켬' : '반복 끔'; $('loop').classList.toggle('on', loopOn); };
+$('offset').onchange = persist;
+$('snap').onchange = () => drawAll();
+
+function loop() {
+  if (!playing()) return;
+  const t = audio.currentTime;
+  if (lineStop && t >= lineStop.b) { if (loopOn) audio.currentTime = lineStop.a; else { audio.pause(); lineStop = null; } }
+  const sp = span(); if (t > viewStart + sp * 0.7 || t < viewStart) viewStart = Math.max(0, t - sp * 0.3);
+  drawAll(); updateNow(); markLive();
+  requestAnimationFrame(loop);
+}
+
+async function loadAudio(file) {
+  if (!file) return;
+  say('불러오는 중… ' + file.name);
+  audio.src = URL.createObjectURL(file); audio.playbackRate = +$('rate').value;
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext; const ac = new AC();
+    const buf = await ac.decodeAudioData(await file.arrayBuffer()); ac.close?.();
+    dur = buf.duration;
+    const rate = 200, n = Math.ceil(dur * rate), step = buf.sampleRate / rate;
+    const mn = new Float32Array(n), mx = new Float32Array(n), chs = [];
+    for (let c = 0; c < Math.min(2, buf.numberOfChannels); c++) chs.push(buf.getChannelData(c));
+    for (let b = 0; b < n; b++) {
+      let lo = 0, hi = 0; const a = Math.floor(b * step), z = Math.min(buf.length, Math.floor((b + 1) * step));
+      for (let j = a; j < z; j++) { let v = 0; for (const ch of chs) v += ch[j]; v /= chs.length; if (v < lo) lo = v; if (v > hi) hi = v; }
+      mn[b] = lo; mx[b] = hi;
+    }
+    peaks = { mn, mx, rate };
+    $('waveEmpty').hidden = true; viewStart = Math.max(0, (lines()[sel].s ?? 14) - span() * 0.3);
+    say(file.name + ' · ' + fmt(dur), 'ok'); drawAll(); updateNow();
+  } catch (e) { say('오디오를 읽지 못했어요: ' + (e && e.message || e), 'err'); }
+}
+$('audioFile').onchange = (e) => loadAudio(e.target.files[0]);
+const stage = $('stage');
+['dragenter', 'dragover'].forEach((t) => stage.addEventListener(t, (e) => { e.preventDefault(); stage.classList.add('drag'); }));
+['dragleave', 'drop'].forEach((t) => stage.addEventListener(t, (e) => { e.preventDefault(); stage.classList.remove('drag'); }));
+stage.addEventListener('drop', (e) => { const f = e.dataTransfer.files[0]; if (!f) return; /\.srt$/i.test(f.name) ? importSrt(f) : loadAudio(f); });
+
+// ---------- now-playing ----------
+function updateNow() {
+  const t = audio.currentTime, L = lines(); $('tc').textContent = fmt(t) + (dur ? ' / ' + fmt(dur) : '');
+  const k = liveIndex(t); const on = k >= 0 && t <= endOf(L, k);
+  $('cur').textContent = on ? L[k].text : (audio.src ? '…' : '노래를 불러오세요');
+  $('lnum').textContent = on ? (k + 1) + '번 줄' : '';
+  const nx = L[Math.max(k + 1, 0)]; const tg = L[sel];
+  $('nxt').textContent = '다음 탭: ' + (sel + 1) + '번 · ' + (tg ? tg.text : '') + (nx && nx !== tg && on ? '   |   이어서: ' + nx.text : '');
+}
+
+// ---------- waveform ----------
+function css(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+function fit(cv) { const r = cv.getBoundingClientRect(), d = window.devicePixelRatio || 1; if (cv.width !== Math.round(r.width * d) || cv.height !== Math.round(r.height * d)) { cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d); } const g = cv.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); return { g, W: r.width, H: r.height }; }
+function amp(t0, t1) { if (!peaks) return [0, 0]; let a = Math.max(0, Math.floor(t0 * peaks.rate)), b = Math.min(peaks.mn.length, Math.ceil(t1 * peaks.rate)); let lo = 0, hi = 0; for (let i = a; i < Math.max(b, a + 1) && i < peaks.mn.length; i++) { if (peaks.mn[i] < lo) lo = peaks.mn[i]; if (peaks.mx[i] > hi) hi = peaks.mx[i]; } return [lo, hi]; }
+function drawWave() {
+  const { g, W, H } = fit($('wave')); const sp = span(), v0 = viewStart, x = (t) => (t - v0) / sp * W, L = lines(), t = audio.currentTime;
+  g.clearRect(0, 0, W, H);
+  // segments
+  L.forEach((ln, i) => { if (ln.s == null) return; const a = x(ln.s), b = x(endOf(L, i)); if (b < 0 || a > W) return; g.fillStyle = i % 2 ? 'rgba(255,51,72,.08)' : 'rgba(255,51,72,.15)'; g.fillRect(a, 0, b - a, H); });
+  // beat grid
+  const d = +$('snap').value;
+  if (d) { const gstep = SPB / d; g.strokeStyle = 'rgba(255,255,255,.07)'; g.lineWidth = 1; let k = Math.ceil((v0 - BEAT0) / gstep); for (let tt = BEAT0 + k * gstep; tt < v0 + sp; tt += gstep, k++) { const xx = Math.round(x(tt)) + .5; g.globalAlpha = k % d === 0 ? 1 : .5; g.beginPath(); g.moveTo(xx, 0); g.lineTo(xx, H); g.stroke(); } g.globalAlpha = 1; }
+  // seconds ruler
+  g.fillStyle = '#6d6d77'; g.font = '12px "Noto Sans KR",sans-serif'; const tick = [1, 2, 5, 10, 20].find((v) => v / sp * W >= 56) || 30;
+  for (let s = Math.ceil(v0 / tick) * tick; s < v0 + sp; s += tick) { const xx = Math.round(x(s)) + .5; g.fillRect(xx, H - 6, 1, 6); g.fillText(fmt(s).replace(/\.00$/, ''), xx + 3, H - 4); }
+  // wave
+  const mid = (H - 16) / 2, hh = mid * 0.95;
+  for (let px = 0; px < W; px++) { const t0 = v0 + px / W * sp, t1 = v0 + (px + 1) / W * sp; const [lo, hi] = amp(t0, t1); g.fillStyle = t0 < t ? '#d6d6dc' : '#5c5c66'; g.fillRect(px, mid - hi * hh, 1, Math.max(1, (hi - lo) * hh)); }
+  // markers
+  g.font = '700 12px "Noto Sans KR",sans-serif';
+  L.forEach((ln, i) => {
+    if (ln.s == null) return; const a = x(ln.s); if (a < -40 || a > W + 2) return; const on = i === sel;
+    g.fillStyle = on ? '#ffffff' : '#ff3348'; g.fillRect(Math.round(a) - (on ? 1 : 0), 0, on ? 3 : 2, H - 16);
+    g.beginPath(); g.moveTo(a, 0); g.lineTo(a + 18 + (i >= 9 ? 7 : 0), 0); g.lineTo(a + 18 + (i >= 9 ? 7 : 0), 16); g.lineTo(a, 16); g.closePath(); g.fill();
+    g.fillStyle = on ? '#0b0b0d' : '#fff'; g.fillText(String(i + 1), a + 4, 12);
+    if (ln.e != null) { const b = x(ln.e); g.fillStyle = 'rgba(255,51,72,.7)'; g.fillRect(Math.round(b), 18, 1, H - 34); }
+  });
+  // playhead
+  const p = x(t); if (p >= 0 && p <= W) { g.fillStyle = '#ffd400'; g.fillRect(Math.round(p), 0, 2, H); }
+}
+function drawOver() {
+  const { g, W, H } = fit($('over')); g.clearRect(0, 0, W, H); if (!dur) return; const x = (t) => t / dur * W;
+  for (let px = 0; px < W; px++) { const [lo, hi] = amp(px / W * dur, (px + 1) / W * dur); g.fillStyle = '#44444c'; g.fillRect(px, H / 2 - hi * H * .45, 1, Math.max(1, (hi - lo) * H * .45)); }
+  g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(x(viewStart), 0, x(span()), H);
+  g.fillStyle = '#ff3348'; lines().forEach((l) => { if (l.s != null) g.fillRect(Math.round(x(l.s)), 0, 1, 8); });
+  g.fillStyle = '#ffd400'; g.fillRect(Math.round(x(audio.currentTime)), 0, 2, H);
+}
+function drawAll() { drawWave(); drawOver(); }
+
+// drag markers / pan / click-seek on the zoomed wave
+let drag = null;
+$('waveBox').addEventListener('pointerdown', (e) => {
+  const r = e.currentTarget.getBoundingClientRect(), px = e.clientX - r.left, sp = span(); const t = viewStart + px / r.width * sp;
+  let hit = -1, best = 8; lines().forEach((l, i) => { if (l.s == null) return; const d = Math.abs((l.s - viewStart) / sp * r.width - px); if (d < best) { best = d; hit = i; } });
+  e.currentTarget.setPointerCapture(e.pointerId);
+  drag = hit >= 0 ? { kind: 'mk', i: hit, pushed: false } : { kind: 'pan', x0: px, v0: viewStart, moved: false, t };
+  if (hit >= 0) select(hit, true);
+});
+$('waveBox').addEventListener('pointermove', (e) => {
+  const r = e.currentTarget.getBoundingClientRect(), px = e.clientX - r.left, sp = span();
+  if (!drag) { let near = false; lines().forEach((l) => { if (l.s != null && Math.abs((l.s - viewStart) / sp * r.width - px) < 8) near = true; }); e.currentTarget.style.cursor = near ? 'ew-resize' : 'pointer'; return; }
+  if (drag.kind === 'mk') { if (!drag.pushed) { push(); drag.pushed = true; } const x = lines()[drag.i]; x.s = snapT(Math.max(0, Math.round((viewStart + px / r.width * sp) * 1000) / 1000)); drawAll(); updateNow(); }
+  else { const dx = px - drag.x0; if (Math.abs(dx) > 4) drag.moved = true; if (drag.moved) { viewStart = Math.max(0, drag.v0 - dx / r.width * sp); drawAll(); } }
+});
+$('waveBox').addEventListener('pointerup', () => { if (!drag) return; if (drag.kind === 'mk' && drag.pushed) changed(); if (drag.kind === 'pan' && !drag.moved) seek(drag.t); drag = null; });
+$('waveBox').addEventListener('wheel', (e) => { e.preventDefault(); viewStart = Math.max(0, viewStart + (e.deltaX || e.deltaY) / 400 * span()); drawAll(); }, { passive: false });
+$('overBox').addEventListener('click', (e) => { if (!dur) return; const r = e.currentTarget.getBoundingClientRect(); const t = (e.clientX - r.left) / r.width * dur; viewStart = Math.max(0, t - span() / 2); seek(t); drawAll(); });
+new ResizeObserver(() => drawAll()).observe($('waveBox'));
+
+// ---------- export ----------
+function srtT(t) { const ms = Math.round(t * 1000), h = Math.floor(ms / 3600000), m = Math.floor(ms / 60000) % 60, s = Math.floor(ms / 1000) % 60; return String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0') + ',' + String(ms % 1000).padStart(3, '0'); }
+function toSrt() { const L = lines(); let n = 0; return L.map((x, i) => x.s == null ? '' : (++n) + '\n' + srtT(x.s) + ' --> ' + srtT(endOf(L, i)) + '\n' + x.text + '\n').filter(Boolean).join('\n'); }
+function toJson() { const L = lines(); return JSON.stringify({ song: 'TALK BACK', bpm: BPM, firstBeat: BEAT0, lines: L.map((x, i) => ({ n: i + 1, text: x.text, start: x.s, end: x.s == null ? null : Math.round(endOf(L, i) * 1000) / 1000, endSet: x.e != null })) }, null, 1); }
+function renderOut() { $('out').value = toSrt() || '아직 시작 시각이 지정된 줄이 없어요.'; }
+function say(m, kind) { const s = $('status'); s.textContent = m; s.className = 'status' + (kind ? ' ' + kind : ''); }
+async function copy(txt, what) { try { await navigator.clipboard.writeText(txt); say(what + ' 복사됨', 'ok'); } catch (e) { $('out').value = txt; $('out').select(); say('복사가 막혀 있어요. 아래 칸에서 직접 복사하세요', 'err'); } }
+$('cpSrt').onclick = () => copy(toSrt(), 'SRT');
+$('cpJson').onclick = () => copy(toJson(), 'JSON');
+$('dlSrt').onclick = async () => {
+  const data = toSrt(); if (!data) return say('내보낼 줄이 없어요', 'err');
+  const dl = await Promise.resolve(window.claude?.use?.('downloads')).catch(() => null);
+  if (dl) { try { await dl.save({ filename: 'talkback.srt', data }); say('talkback.srt 저장됨', 'ok'); } catch (e) { say(e && e.code === 'declined' ? '저장을 취소했어요' : '저장하지 못했어요 (' + (e && e.code || e) + ')', 'err'); } return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type: 'text/plain' })); a.download = 'talkback.srt'; a.click(); say('talkback.srt 내려받기를 시작했어요');
+};
+
+// ---------- SRT import ----------
+async function importSrt(file) {
+  const txt = await file.text(); const blocks = txt.replace(/\r/g, '').split(/\n\s*\n/); const got = [];
+  for (const b of blocks) { const m = b.match(/(\d+):(\d+):(\d+)[,.](\d+)\s*-->\s*(\d+):(\d+):(\d+)[,.](\d+)\s*\n([\s\S]*)/); if (!m) continue; const T = (h, mi, s, ms) => +h * 3600 + +mi * 60 + +s + +ms / 1000; got.push({ s: T(m[1], m[2], m[3], m[4]), e: T(m[5], m[6], m[7], m[8]), text: m[9].trim().replace(/\n/g, ' ') }); }
+  if (!got.length) return say('SRT에서 자막을 찾지 못했어요', 'err');
+  push(); const L = lines();
+  if (got.length === L.length) { L.forEach((x, i) => { x.s = got[i].s; x.e = got[i].e; }); say('SRT ' + got.length + '줄의 시간을 가사에 맞춰 넣었어요', 'ok'); }
+  else { items = got.map((g) => ({ text: g.text, s: g.s, e: g.e })); say('SRT 줄 수(' + got.length + ')가 가사와 달라 SRT 내용으로 바꿨어요. 되돌리기로 복구할 수 있어요', 'ok'); }
+  $('lyrics').value = lyricsText(); changed();
+}
+$('srtFile').onchange = (e) => e.target.files[0] && importSrt(e.target.files[0]);
+$('applyLyrics').onclick = () => { push(); items = parseLyrics($('lyrics').value, true); sel = Math.min(sel, lines().length - 1); changed(); say('가사를 적용했어요', 'ok'); };
+
+// ---------- keys ----------
+document.addEventListener('keydown', (e) => {
+  if (e.target.closest('input,textarea,select') || e.metaKey || e.ctrlKey || e.altKey) return;
+  const k = e.key; let used = true;
+  if (k === ' ') tap();
+  else if (k === 'p' || k === 'P' || k === 'Enter') togglePlay();
+  else if (k === 'e' || k === 'E') tapEnd();
+  else if (k === 'l' || k === 'L') playLine(sel);
+  else if (k === 'z' || k === 'Z') undo();
+  else if (k === 'ArrowLeft') seek(audio.currentTime - 2);
+  else if (k === 'ArrowRight') seek(audio.currentTime + 2);
+  else if (k === 'ArrowUp') select(sel - 1, true);
+  else if (k === 'ArrowDown') select(sel + 1, true);
+  else if (k === '[' || k === '{') nudge(sel, e.shiftKey || k === '{' ? -0.25 : -0.05);
+  else if (k === ']' || k === '}') nudge(sel, e.shiftKey || k === '}' ? 0.25 : 0.05);
+  else used = false;
+  if (used) e.preventDefault();
+});
+
+// ---------- db: save for Claude ----------
+let dbDoc = null;
+$('saveDb').onclick = async () => {
+  if (!dbDoc) return say('이 화면에서는 Claude 저장소를 쓸 수 없어요. JSON 복사로 붙여 넣어 주세요', 'err');
+  $('saveDb').disabled = true;
+  try { savedAt = Date.now(); await dbDoc.set({ song: 'TALK BACK', savedAt, offset: +$('offset').value, items: items.map((x) => x.sec ? { sec: x.sec } : { text: x.text, s: x.s, e: x.e }) }); say('저장됨 · Claude가 이 타임라인을 읽을 수 있어요', 'ok'); }
+  catch (e) { say('저장 실패: ' + (e && (e.code || e.message) || e), 'err'); }
+  $('saveDb').disabled = false;
+};
+(async () => {
+  const db = await Promise.resolve(window.claude?.use?.('db')).catch(() => null);
+  if (!db) return;
+  dbDoc = db.doc('timelines/talkback');
+  try {
+    const snap = await dbDoc.get();
+    if (snap.exists) { const d = snap.data(); if ((d.savedAt || 0) > localAt && Array.isArray(d.items)) { items = d.items.map((x) => x.sec ? { sec: String(x.sec) } : { text: String(x.text), s: x.s ?? null, e: x.e ?? null }); if (d.offset != null) $('offset').value = d.offset; $('lyrics').value = lyricsText(); changed(); say('저장된 타임라인을 불러왔어요', 'ok'); } }
+  } catch (e) {}
+})();
+
+// ---------- boot ----------
+let localAt = 0;
+try { const d = JSON.parse(localStorage.getItem(KEY) || 'null'); if (d && Array.isArray(d.items)) { items = d.items; localAt = d.savedAt || 0; if (d.offset != null) $('offset').value = d.offset; } } catch (e) {}
+if (!items.length) { items = parseLyrics(LYRICS, false); lines().slice(0, SEED.length).forEach((x, i) => { x.s = SEED[i][0]; x.e = SEED[i][1]; }); }
+sel = Math.max(0, lines().findIndex((x) => x.s == null)); if (sel < 0) sel = 0;
+$('lyrics').value = lyricsText();
+renderList(); renderOut(); updateNow(); drawAll(); select(sel, true);
+}
+</script>
