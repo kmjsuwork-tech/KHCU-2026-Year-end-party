@@ -9,6 +9,7 @@
 //   --entry   a scene module outside the skill; it must export mount(el, opts). It is served from
 //             --serve (default: its own folder) under /project/, and can import skill modules from
 //             /assets/implementations/*.js.
+//   --alpha   transparent background; write a ProRes 4444 .mov (alpha) for compositing over footage.
 //   --audio   mux this audio into the MP4, starting at --audio-start seconds of the source.
 //
 // How it works:
@@ -32,12 +33,13 @@ const { chromium } = require('playwright');
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '..');
-const W = 1920, H = 1080; // fixed 16:9 landscape
-
 function arg(name, fallback) {
   const i = process.argv.indexOf(`--${name}`);
   return i >= 0 && process.argv[i + 1] !== undefined ? process.argv[i + 1] : fallback;
 }
+// --size WxH (default 1920x1080; e.g. 1080x1920 for vertical Reels/Shorts)
+const [W, H] = arg('size', '1920x1080').split('x').map(Number);
+if (!(W >= 16 && H >= 16 && W % 2 === 0 && H % 2 === 0)) { console.error('--size must be WxH with even numbers'); process.exit(2); }
 
 const moduleStem = arg('module');
 const entryArg = arg('entry');
@@ -45,6 +47,8 @@ const serveDir = entryArg ? resolve(arg('serve', dirname(resolve(entryArg)))) : 
 const entryUrl = entryArg ? '/project/' + resolve(entryArg).slice(serveDir.length + 1).split('\\').join('/') : null;
 const audioPath = arg('audio') ? resolve(arg('audio')) : null;
 const audioStart = Number(arg('audio-start', '0'));
+// --alpha: transparent background, output a ProRes 4444 .mov to overlay on other footage
+const alpha = process.argv.includes('--alpha');
 if (!moduleStem && !entryArg) {
   console.error('usage: node scripts/render-video.mjs --module <file-stem> [--html f.html] [--options json] [--duration s] [--fps n] [--out f.mp4]');
   process.exit(2);
@@ -92,7 +96,7 @@ const CLOCK = `(() => {
 })();`;
 
 const harness = `<!doctype html><meta charset="utf-8">
-<style>html,body{margin:0;width:${W}px;height:${H}px;overflow:hidden;background:#0b0b0f}#stage{position:relative;width:${W}px;height:${H}px}</style>
+<style>html,body{margin:0;width:${W}px;height:${H}px;overflow:hidden;background:${alpha ? 'transparent' : '#0b0b0f'}}#stage{position:relative;width:${W}px;height:${H}px}</style>
 <body><div id="stage">${fixture}</div>
 <script type="module">
   const mod = await import(${JSON.stringify(entryUrl || `/assets/implementations/${moduleStem}.js`)});
@@ -118,7 +122,7 @@ const server = http.createServer((req, res) => {
 await new Promise((r) => server.listen(0, '127.0.0.1', r));
 const port = server.address().port;
 
-const framesDir = join(dirname(outPath), `.frames-${basename(outPath, '.mp4')}`);
+const framesDir = join(dirname(outPath), `.frames-${basename(outPath).replace(/\.[^.]+$/, '')}`);
 rmSync(framesDir, { recursive: true, force: true });
 mkdirSync(framesDir, { recursive: true });
 mkdirSync(dirname(outPath), { recursive: true });
@@ -142,7 +146,7 @@ const total = Math.round(duration * fps);
 for (let f = 0; f < total; f++) {
   const t = (f * 1000) / fps;
   await page.evaluate((tt) => window.__advance(tt), t);
-  await page.screenshot({ path: join(framesDir, `${String(f).padStart(5, '0')}.png`) });
+  await page.screenshot({ path: join(framesDir, `${String(f).padStart(5, '0')}.png`), omitBackground: alpha });
 }
 await browser.close();
 server.close();
@@ -158,9 +162,9 @@ const enc = spawnSync('ffmpeg', [
   '-y', '-loglevel', 'error',
   '-framerate', String(fps), '-i', join(framesDir, '%05d.png'),
   ...audioArgs,
-  '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-pix_fmt', 'yuv420p',
+  ...(alpha ? ['-c:v', 'prores_ks', '-profile:v', '4444', '-pix_fmt', 'yuva444p10le'] : ['-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-pix_fmt', 'yuv420p']),
   ...audioOut,
-  '-movflags', '+faststart', '-s', `${W}x${H}`, outPath,
+  ...(alpha ? [] : ['-movflags', '+faststart']), '-s', `${W}x${H}`, outPath,
 ], { encoding: 'utf8' });
 if (enc.status !== 0) { console.error('ffmpeg failed:', enc.stderr); process.exit(1); }
 rmSync(framesDir, { recursive: true, force: true });
