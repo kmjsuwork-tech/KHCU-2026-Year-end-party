@@ -22,7 +22,7 @@ const E = {
   outExpo: (t) => (t >= 1 ? 1 : 1 - 2 ** (-10 * t)),
   inOutQuint: (t) => (t < 0.5 ? 16 * t ** 5 : 1 - (-2 * t + 2) ** 5 / 2),
 };
-export const WINDOW = [21.5, 46.75];
+export const WINDOW = [21.5, 56.8]; // pre-chorus + chorus 1 + the start of the chant (clips 6–7 appended), fades out at the end
 export const BURST = 34.6; // the frame explosion in the background
 
 export const LINES = [
@@ -40,6 +40,11 @@ export const LINES = [
   { s: 39.96, e: 41.94, t: 'I can feel the open air', k: 'air' },
   { s: 41.98, e: 43.92, t: '어디에도 속하지 않아', k: 'drift' },
   { s: 43.96, e: 46.47, t: 'Find me if you dare', k: 'dare' },
+  // chant: call (italic, cream) and response (NOT MINE, orange). The held NOT MINE echoes three times in the vocal.
+  { s: 46.12, e: 48.50, t: 'YOUR LINES', k: 'call' },
+  { s: 48.62, e: 55.10, t: 'NOT MINE', k: 'chant', echo: [50.20, 51.94, 53.68] },
+  { s: 55.28, e: 56.10, t: 'YOUR TIME', k: 'call' },
+  { s: 56.22, e: 58.70, t: 'NOT MINE', k: 'chant' },
 ];
 
 const CSS = `
@@ -54,6 +59,8 @@ const CSS = `
 #t .en{font-family:ISI,serif;font-size:128px;line-height:1.05;letter-spacing:-.01em}
 #t .ko{font-family:PB,sans-serif;font-weight:900;font-size:104px;line-height:1.15;letter-spacing:-.035em}
 #t .chant{font-family:ISR,serif;font-size:330px;line-height:.92;text-transform:uppercase;color:#ff6a2a;letter-spacing:-.02em;text-shadow:0 0 70px rgba(0,0,0,.85),0 4px 18px rgba(0,0,0,.7)}
+#t .call{font-size:170px;letter-spacing:.03em}
+#t .ghost{color:transparent!important;-webkit-text-stroke:1.5px rgba(255,120,60,.85);text-shadow:none!important}
 #t .w,#t .c,#t .in{display:inline-block;white-space:pre}
 #t .ko .w{overflow:hidden;vertical-align:top;padding:.08em .04em .14em;margin:-.08em -.04em -.14em}
 #t .em{color:#ff6a2a;text-shadow:0 0 30px rgba(255,106,42,.55)}
@@ -75,7 +82,8 @@ export function mount(stage, opts = {}) {
 
   const built = LINES.map((L) => {
     const ko = /[가-힣]/.test(L.t);
-    const ln = el('div', 'ln ' + (L.k === 'chant' ? 'chant' : ko ? 'ko' : 'en'), root);
+    const ln = el('div', 'ln ' + (L.k === 'chant' ? 'chant' : ko ? 'ko' : L.k === 'call' ? 'en call' : 'en'), root);
+    const ghost = L.echo ? el('div', 'ln chant ghost', root, L.t) : null; // outline copy that blooms on each echo
     const letters = []; const words = [];
     for (const word of L.t.split(/(\s+)/)) {
       if (!word) continue;
@@ -84,7 +92,7 @@ export function mount(stage, opts = {}) {
       if (/\S/.test(word)) words.push({ w, inner });
       for (const ch of word) letters.push({ c: el('span', 'c', inner, ch) });
     }
-    return { L, ln, letters, words, ko };
+    return { L, ln, letters, words, ko, ghost };
   });
 
   // letter positions relative to line centre (-1..1), used for left→right staggers and the centre-out release
@@ -141,7 +149,7 @@ export function mount(stage, opts = {}) {
       const OUT = L.k === 'chant' ? 0.2 : 0.3;
       const xs = nx ? Math.min(L.e, nx.s - OUT + 0.04) : L.e;
       const o = T - xs;
-      if (u < -0.05 || o > OUT) { ln.style.opacity = '0'; continue; }
+      if (u < -0.05 || o > OUT) { ln.style.opacity = '0'; if (b.ghost) b.ghost.style.opacity = '0'; continue; }
       letters.forEach(({ c }) => { c.style.transform = ''; c.style.opacity = ''; c.style.filter = ''; });
       words.forEach(({ inner }) => { inner.style.transform = ''; });
       // exit: soft dissolve with a slight lift and opening tracking
@@ -181,6 +189,14 @@ export function mount(stage, opts = {}) {
             letters.forEach(({ c, x: lx }) => { c.style.transform = `translateX(${(lx * 0.22 * r).toFixed(3)}em)`; });
             op *= 1 - 0.85 * r; blur += 5 * r;
           }
+          if (L.echo && b.ghost) { // each echo: the word breathes and an outline copy blooms outward and fades
+            const te = L.echo.filter((e) => e <= T).pop();
+            const g = te === undefined ? 1 : clamp((T - te) / 1.1);
+            if (te !== undefined) push *= 1 + 0.025 * (1 - E.out3(clamp((T - te) / 0.45)));
+            b.ghost.style.opacity = te === undefined ? '0' : (0.55 * (1 - E.io3(g)) * (1 - x)).toFixed(3);
+            b.ghost.style.transform = `translate(-50%,-50%) scale(${(1 + 0.16 * E.out3(g)).toFixed(4)})`;
+            b.ghost.style.filter = `blur(${(2.5 * g).toFixed(2)}px)`;
+          }
           break;
         }
         case 'frame': enterEn(b, u); base = settle(u); push = 1 + 0.05 * E.io3(clamp((u - 0.6) / 1.3)); break; // the words widen against the closing frame
@@ -205,9 +221,10 @@ export function mount(stage, opts = {}) {
           enterKo(b, u, 0, 0.12);
           words.forEach(({ w }, i) => { w.style.transform = `translateY(${(Math.sin(T * 1.3 + i * 1.9) * 5).toFixed(2)}px)`; });
           break;
-        case 'dare': // small, just above the horizon; slow focus pull, held, then fades
-          enterEn(b, u, 0.05, 1.1, 0.04); base = settle(u, 0.16, 0.03, 2.2); ty += -110;
-          op *= 1 - clamp((T - 46.15) / 0.55); break;
+        case 'dare': // small, just above the horizon; slow focus pull, held, then dissolves
+          enterEn(b, u, 0.05, 1.1, 0.04); base = settle(u, 0.16, 0.03, 2.2); ty += -110; break;
+        case 'call': // the call: wide italic caps settling in, quietly
+          enterEn(b, u, 0, 0.9, 0.04); base = settle(u, 0.2, 0.05, 1.8); break;
       }
       ln.style.cssText = `font-size:${L.k === 'dare' ? 92 : ''}${L.k === 'dare' ? 'px' : ''}`;
       if (base !== null || ls) ln.style.letterSpacing = `${((base ?? 0) + ls).toFixed(4)}em`;
