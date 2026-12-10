@@ -1,5 +1,6 @@
 <!doctype html><meta charset=utf8><style>html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#000}</style>
 <div id="t" style="position:absolute;inset:0"></div>
+<script>window.requestAnimationFrame=()=>0;</script>
 <script type=module>
 import { mount } from '/project/scenes/dare.js';
 window.h = mount(document.getElementById('t'), { bgAt: (T) => window.BG || '' });
