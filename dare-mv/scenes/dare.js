@@ -190,6 +190,11 @@ export function mount(stage, opts = {}) {
     shade.style.opacity = (0.35 + 0.65 * anyText).toFixed(3);
   }
 
-  const ready = Promise.all([document.fonts.load('600 96px AR', 'You'), document.fonts.load('900 110px PB', '네가')]);
-  return { ready, render };
+  // render loop on song time: songOffset (default: start of the window) + elapsed seconds
+  const offset = Number(opts.songOffset ?? WINDOW[0]);
+  let raf = 0;
+  const tick = (now) => { render(offset + now / 1000); raf = requestAnimationFrame(tick); };
+  const ready = Promise.all([document.fonts.load('600 96px AR', 'You'), document.fonts.load('900 110px PB', '네가')])
+    .then(() => { render(offset); raf = requestAnimationFrame(tick); });
+  return { ready, render, destroy() { cancelAnimationFrame(raf); stage.innerHTML = ''; } };
 }
