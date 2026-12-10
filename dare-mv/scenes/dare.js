@@ -68,12 +68,31 @@ const CSS = `
 #t .side{position:absolute;left:50%;top:50%;background:rgba(243,226,206,.85);box-shadow:0 0 10px rgba(255,140,80,.35)}
 `;
 
+// vertical (Reels, 1080x1920): smaller type, long lines wrap at the space nearest the middle, chants stack word over word
+const CSS_V = `
+#t.v .en{font-size:116px;line-height:1.08}
+#t.v .ko{font-size:98px;line-height:1.2}
+#t.v .chant{font-size:350px;line-height:.86}
+#t.v .call{font-size:180px;line-height:.95}
+#t.v .shade{background:radial-gradient(75% 38% at 50% 50%,rgba(0,0,0,.6),rgba(0,0,0,0) 78%)}
+`;
+const estW = (t) => [...t].reduce((a, c) => a + (/[가-힣]/.test(c) ? 0.9 : c === ' ' ? 0.27 : 0.46), 0) * 100; // width at 100px
+function splitMid(t) { const mid = t.length / 2; let best = -1; for (let i = 0; i < t.length; i++) if (t[i] === ' ' && (best < 0 || Math.abs(i - mid) < Math.abs(best - mid))) best = i; return best < 0 ? [t] : [t.slice(0, best), t.slice(best + 1)]; }
+function rowsFor(L, V) {
+  if (!V) return [L.t];
+  if (L.k === 'chant' || L.k === 'call') return L.t.split(' ');
+  const ko = /[가-힣]/.test(L.t); const px = L.k === 'dare' ? 84 : ko ? 98 : 116;
+  return estW(L.t) * px / 100 > 900 ? splitMid(L.t) : [L.t];
+}
+
 function el(tag, cls, parent, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; }
 
 export function mount(stage, opts = {}) {
   const textOnly = opts.layer === 'text';
-  el('style', null, document.head).textContent = CSS;
-  stage.innerHTML = '';
+  const SW = stage.clientWidth || 1920, SH = stage.clientHeight || 1080;
+  const V = SH > SW;
+  el('style', null, document.head).textContent = CSS + (V ? CSS_V : '');
+  stage.innerHTML = ''; stage.classList.toggle('v', V);
   const bg = el('img', 'bg', stage); if (textOnly) { bg.style.display = 'none'; stage.style.background = 'transparent'; }
   const shade = el('div', 'shade', stage);
   const rule = el('div', 'rule', stage);
@@ -83,9 +102,12 @@ export function mount(stage, opts = {}) {
   const built = LINES.map((L) => {
     const ko = /[가-힣]/.test(L.t);
     const ln = el('div', 'ln ' + (L.k === 'chant' ? 'chant' : ko ? 'ko' : L.k === 'call' ? 'en call' : 'en'), root);
-    const ghost = L.echo ? el('div', 'ln chant ghost', root, L.t) : null; // outline copy that blooms on each echo
+    const rows = rowsFor(L, V);
+    const ghost = L.echo ? el('div', 'ln chant ghost', root) : null; // outline copy that blooms on each echo
+    if (ghost) rows.forEach((r, i) => { if (i) el('br', null, ghost); ghost.appendChild(document.createTextNode(r)); });
     const letters = []; const words = [];
-    for (const word of L.t.split(/(\s+)/)) {
+    for (const word of rows.flatMap((r, i) => (i ? ['\n', ...r.split(/(\s+)/)] : r.split(/(\s+)/)))) {
+      if (word === '\n') { el('br', null, ln); continue; }
       if (!word) continue;
       const w = el('span', 'w' + (/^dare$/i.test(word) ? ' em' : ''), ln);
       const inner = ko && /\S/.test(word) ? el('span', 'in', w) : w; // Korean words rise inside a mask
@@ -99,6 +121,8 @@ export function mount(stage, opts = {}) {
   function measure() {
     for (const b of built) {
       b.ln.style.display = 'block'; b.ln.style.transform = 'translate(-50%,-50%)';
+      if (b.L.k === 'dare') b.ln.style.fontSize = V ? '84px' : '92px';
+      b.fit = Math.min(1, (SW * 0.9) / Math.max(1, b.ln.offsetWidth)); // safety: never wider than 90% of the frame
       const r = b.ln.getBoundingClientRect();
       b.letters.forEach((l) => { const q = l.c.getBoundingClientRect(); l.x = r.width ? ((q.left + q.width / 2 - r.left) / r.width) * 2 - 1 : 0; });
       b.ln.style.display = '';
@@ -106,7 +130,7 @@ export function mount(stage, opts = {}) {
   }
 
   // hairline frame: drawn around "fit the frame", closes in a little, then its sides slide apart on the burst
-  const FW = 1500, FH = 300;
+  const FW = V ? 880 : 1500, FH = V ? 400 : 300, PX = V ? 300 : 520, PY = V ? 420 : 260;
   function drawFrame(T) {
     sides.forEach((s) => (s.style.opacity = '0'));
     const f0 = 32.36;
@@ -118,7 +142,7 @@ export function mount(stage, opts = {}) {
     const geo = [[0, -h / 2, w * draw, 1.5], [0, h / 2, w * draw, 1.5], [-w / 2, 0, 1.5, h * draw], [w / 2, 0, 1.5, h * draw]];
     sides.forEach((s, i) => {
       const [x, y, sw, sh] = geo[i];
-      const push = i < 2 ? [0, (i ? 1 : -1) * 260 * out] : [(i === 2 ? -1 : 1) * 520 * out, 0];
+      const push = i < 2 ? [0, (i ? 1 : -1) * PY * out] : [(i === 2 ? -1 : 1) * PX * out, 0];
       s.style.width = sw + 'px'; s.style.height = sh + 'px';
       s.style.transform = `translate(-50%,-50%) translate(${(x + push[0]).toFixed(1)}px,${(y + push[1]).toFixed(1)}px)`;
       s.style.opacity = String((clamp((T - f0) / 0.2) * (1 - out)).toFixed(3));
@@ -194,14 +218,14 @@ export function mount(stage, opts = {}) {
             const g = te === undefined ? 1 : clamp((T - te) / 1.1);
             if (te !== undefined) push *= 1 + 0.025 * (1 - E.out3(clamp((T - te) / 0.45)));
             b.ghost.style.opacity = te === undefined ? '0' : (0.55 * (1 - E.io3(g)) * (1 - x)).toFixed(3);
-            b.ghost.style.transform = `translate(-50%,-50%) scale(${(1 + 0.16 * E.out3(g)).toFixed(4)})`;
+            b.ghost.style.transform = `translate(-50%,-50%) scale(${((1 + 0.16 * E.out3(g)) * b.fit).toFixed(4)})`;
             b.ghost.style.filter = `blur(${(2.5 * g).toFixed(2)}px)`;
           }
           break;
         }
         case 'frame': enterEn(b, u); base = settle(u); push = 1 + 0.05 * E.io3(clamp((u - 0.6) / 1.3)); break; // the words widen against the closing frame
         case 'outside': // the one intentional off-centre line: below, outside the frame
-          enterKo(b, u); ty += 250; break;
+          enterKo(b, u); ty += V ? 330 : 250; break;
         case 'shatter': { // reads first, then comes apart from the centre outward
           enterEn(b, u, 0, 0.6, 0.015);
           const r = E.io3(clamp((u - 0.95) / 0.75));
@@ -222,11 +246,12 @@ export function mount(stage, opts = {}) {
           words.forEach(({ w }, i) => { w.style.transform = `translateY(${(Math.sin(T * 1.3 + i * 1.9) * 5).toFixed(2)}px)`; });
           break;
         case 'dare': // small, just above the horizon; slow focus pull, held, then dissolves
-          enterEn(b, u, 0.05, 1.1, 0.04); base = settle(u, 0.16, 0.03, 2.2); ty += -110; break;
+          enterEn(b, u, 0.05, 1.1, 0.04); base = settle(u, 0.16, 0.03, 2.2); ty += V ? -190 : -110; break;
         case 'call': // the call: wide italic caps settling in, quietly
           enterEn(b, u, 0, 0.9, 0.04); base = settle(u, 0.2, 0.05, 1.8); break;
       }
-      ln.style.cssText = `font-size:${L.k === 'dare' ? 92 : ''}${L.k === 'dare' ? 'px' : ''}`;
+      ln.style.cssText = L.k === 'dare' ? `font-size:${V ? 84 : 92}px` : '';
+      push *= b.fit;
       if (base !== null || ls) ln.style.letterSpacing = `${((base ?? 0) + ls).toFixed(4)}em`;
       ln.style.opacity = op.toFixed(3);
       ln.style.transform = `translate(-50%,-50%) translateY(${ty.toFixed(1)}px) scale(${push.toFixed(4)})`;
