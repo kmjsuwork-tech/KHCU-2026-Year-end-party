@@ -18,7 +18,8 @@ POS = {                  # frame review overrides: screen start (s) -> [x%, y%]
     78.94: [50, 16],                                                       # rings centre-left
     86.56: [24, 46], 88.26: [24, 46],                                      # rings reaching the left
     90.14: [50, 16],
-    92.02: [50, 88],                                                       # glowing ring fills centre
+    92.02: [50, 88],
+    158.54: [30, 46],                                                      # line ends clear of the bright slats                                                       # glowing ring fills centre
 }
 
 rows = list(csv.DictReader(open('../words.tsv', encoding='utf-8'), delimiter='\t'))
@@ -42,6 +43,8 @@ def row_split(words):
     chars = sum(lens)
     if n <= 1 or (chars <= 10 and n <= ROW_MAX):
         return [words]
+    if all(re.search(r"[A-Za-z]", w['word']) for w in words):
+        return [words]   # an all-English line stays on one row (it sits in the bottom band)
     best_k, best_d = 1, None
     for k in range(1, n):
         d = abs(sum(lens[:k]) - sum(lens[k:]))
