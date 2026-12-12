@@ -27,15 +27,15 @@ html, body { margin: 0; background: #000; }
   text-shadow: 0 0 48px rgba(255,190,120,.34), 2px 0 0 rgba(255,50,110,.42), -2px 0 0 rgba(80,210,255,.42); }
 .w { display: inline-block; opacity: 0; }
 .row { display: flex; gap: .3em; align-items: baseline; justify-content: center; }
-/* soft dark scrim behind each screen so text reads over bright footage */
-.scene::before { content: ""; position: absolute; left: -140px; right: -140px; top: -90px; bottom: -90px; z-index: -1; pointer-events: none;
-  background: radial-gradient(ellipse at center, rgba(8,10,14,.55) 0%, rgba(8,10,14,.35) 45%, rgba(8,10,14,0) 72%); }
+
 .w.ko { font-family: "MoR", sans-serif; }
 .w.em { font-family: "MoB", sans-serif; }
 .w.en { font-family: "Ita", serif; font-size: 1.5em; letter-spacing: .01em; text-transform: uppercase; }
 .w.hookw { font-family: "Anton", sans-serif; font-size: 1.7em; text-transform: uppercase; letter-spacing: .01em; }
 .w.brk { font-family: "Anton", sans-serif; font-size: 2.2em; text-transform: uppercase; }
 .w.title { font-family: "Ita", serif; font-size: 1.0em; letter-spacing: .32em; text-transform: uppercase; }
+.scene.ink-dark { color: #15181d; text-shadow: 0 0 36px rgba(255,255,255,.45); }
+.scene.ink-dark .amber { color: #b4531a; text-shadow: 0 0 30px rgba(255,255,255,.4); }
 .amber { color: #ffb36a; text-shadow: 0 0 60px rgba(255,160,80,.55), 2px 0 0 rgba(255,50,110,.4), -2px 0 0 rgba(80,210,255,.4); }
 .glyph { color: #ffb36a; font-family: "Ita", serif; font-size: .4em; align-self: flex-start; margin-left: .15em; }
 #meta { position: absolute; left: 40px; bottom: 28px; color: rgba(255,255,255,.35); font: 20px monospace; z-index: 6; }
@@ -117,7 +117,8 @@ const SCREENS = [
 "pos": [
 26,
 46
-]
+],
+"ink": "light"
 },
 {
 "s": 17.52,
@@ -143,7 +144,8 @@ const SCREENS = [
 "pos": [
 26,
 46
-]
+],
+"ink": "dark"
 },
 {
 "s": 19.28,
@@ -179,7 +181,8 @@ const SCREENS = [
 "pos": [
 26,
 46
-]
+],
+"ink": "dark"
 },
 {
 "s": 21.06,
@@ -205,7 +208,8 @@ const SCREENS = [
 "pos": [
 26,
 46
-]
+],
+"ink": "dark"
 },
 {
 "s": 22.86,
@@ -231,7 +235,8 @@ const SCREENS = [
 "pos": [
 26,
 46
-]
+],
+"ink": "dark"
 },
 {
 "s": 24.72,
@@ -257,7 +262,8 @@ const SCREENS = [
 "pos": [
 26,
 46
-]
+],
+"ink": "dark"
 },
 {
 "s": 26.14,
@@ -288,7 +294,8 @@ const SCREENS = [
 "pos": [
 26,
 46
-]
+],
+"ink": "dark"
 },
 {
 "s": 28.94,
@@ -314,7 +321,8 @@ const SCREENS = [
 "pos": [
 26,
 46
-]
+],
+"ink": "dark"
 },
 {
 "s": 30.8,
@@ -345,7 +353,8 @@ const SCREENS = [
 "pos": [
 26,
 46
-]
+],
+"ink": "dark"
 },
 {
 "s": 32.6,
@@ -376,7 +385,8 @@ const SCREENS = [
 "pos": [
 26,
 46
-]
+],
+"ink": "dark"
 },
 {
 "s": 34.5,
@@ -412,7 +422,8 @@ const SCREENS = [
 "pos": [
 26,
 46
-]
+],
+"ink": "light"
 },
 {
 "s": 36.18,
@@ -438,7 +449,8 @@ const SCREENS = [
 "pos": [
 26,
 46
-]
+],
+"ink": "light"
 },
 {
 "s": 38.0,
@@ -474,7 +486,8 @@ const SCREENS = [
 "pos": [
 26,
 46
-]
+],
+"ink": "light"
 },
 {
 "s": 39.72,
@@ -495,7 +508,8 @@ const SCREENS = [
 "pos": [
 26,
 46
-]
+],
+"ink": "light"
 },
 {
 "s": 41.56,
@@ -521,7 +535,8 @@ const SCREENS = [
 "pos": [
 26,
 46
-]
+],
+"ink": "light"
 },
 {
 "s": 43.3,
@@ -547,7 +562,8 @@ const SCREENS = [
 "pos": [
 26,
 46
-]
+],
+"ink": "light"
 },
 {
 "s": 45.14,
@@ -573,7 +589,8 @@ const SCREENS = [
 "pos": [
 50,
 16
-]
+],
+"ink": "light"
 },
 {
 "s": 46.96,
@@ -604,7 +621,8 @@ const SCREENS = [
 "pos": [
 50,
 16
-]
+],
+"ink": "light"
 },
 {
 "s": 48.9,
@@ -635,7 +653,8 @@ const SCREENS = [
 "pos": [
 50,
 16
-]
+],
+"ink": "light"
 },
 {
 "s": 50.56,
@@ -666,7 +685,8 @@ const SCREENS = [
 "pos": [
 50,
 16
-]
+],
+"ink": "light"
 },
 {
 "s": 52.34,
@@ -702,7 +722,8 @@ const SCREENS = [
 "pos": [
 50,
 84
-]
+],
+"ink": "light"
 },
 {
 "s": 68.5,
@@ -733,7 +754,8 @@ const SCREENS = [
 "pos": [
 26,
 46
-]
+],
+"ink": "light"
 },
 {
 "s": 69.88,
@@ -764,7 +786,8 @@ const SCREENS = [
 "pos": [
 50,
 16
-]
+],
+"ink": "light"
 },
 {
 "s": 71.7,
@@ -795,7 +818,8 @@ const SCREENS = [
 "pos": [
 74,
 46
-]
+],
+"ink": "light"
 },
 {
 "s": 73.5,
@@ -826,7 +850,8 @@ const SCREENS = [
 "pos": [
 26,
 46
-]
+],
+"ink": "light"
 },
 {
 "s": 75.3,
@@ -867,7 +892,8 @@ const SCREENS = [
 "pos": [
 26,
 46
-]
+],
+"ink": "light"
 },
 {
 "s": 77.12,
@@ -903,7 +929,8 @@ const SCREENS = [
 "pos": [
 26,
 46
-]
+],
+"ink": "light"
 },
 {
 "s": 78.94,
@@ -934,7 +961,8 @@ const SCREENS = [
 "pos": [
 50,
 16
-]
+],
+"ink": "light"
 },
 {
 "s": 80.9,
@@ -965,7 +993,8 @@ const SCREENS = [
 "pos": [
 26,
 46
-]
+],
+"ink": "light"
 },
 {
 "s": 82.84,
@@ -996,7 +1025,8 @@ const SCREENS = [
 "pos": [
 26,
 46
-]
+],
+"ink": "light"
 },
 {
 "s": 85.0,
@@ -1032,7 +1062,8 @@ const SCREENS = [
 "pos": [
 26,
 46
-]
+],
+"ink": "light"
 },
 {
 "s": 86.56,
@@ -1058,7 +1089,8 @@ const SCREENS = [
 "pos": [
 24,
 46
-]
+],
+"ink": "light"
 },
 {
 "s": 88.26,
@@ -1094,7 +1126,8 @@ const SCREENS = [
 "pos": [
 24,
 46
-]
+],
+"ink": "light"
 },
 {
 "s": 90.14,
@@ -1120,7 +1153,8 @@ const SCREENS = [
 "pos": [
 50,
 16
-]
+],
+"ink": "light"
 },
 {
 "s": 92.02,
@@ -1156,7 +1190,8 @@ const SCREENS = [
 "pos": [
 50,
 88
-]
+],
+"ink": "dark"
 },
 {
 "s": 123.35,
@@ -1182,7 +1217,8 @@ const SCREENS = [
 "pos": [
 26,
 46
-]
+],
+"ink": "light"
 },
 {
 "s": 126.22,
@@ -1208,7 +1244,8 @@ const SCREENS = [
 "pos": [
 26,
 46
-]
+],
+"ink": "light"
 },
 {
 "s": 129.78,
@@ -1234,7 +1271,8 @@ const SCREENS = [
 "pos": [
 26,
 46
-]
+],
+"ink": "light"
 },
 {
 "s": 133.85,
@@ -1275,7 +1313,8 @@ const SCREENS = [
 "pos": [
 26,
 46
-]
+],
+"ink": "light"
 },
 {
 "s": 138.65,
@@ -1306,7 +1345,8 @@ const SCREENS = [
 "pos": [
 26,
 46
-]
+],
+"ink": "light"
 },
 {
 "s": 142.56,
@@ -1332,7 +1372,8 @@ const SCREENS = [
 "pos": [
 26,
 46
-]
+],
+"ink": "light"
 },
 {
 "s": 145.45,
@@ -1363,7 +1404,8 @@ const SCREENS = [
 "pos": [
 26,
 46
-]
+],
+"ink": "light"
 },
 {
 "s": 147.25,
@@ -1384,7 +1426,8 @@ const SCREENS = [
 "pos": [
 26,
 46
-]
+],
+"ink": "light"
 },
 {
 "s": 147.68,
@@ -1420,7 +1463,8 @@ const SCREENS = [
 "pos": [
 26,
 46
-]
+],
+"ink": "light"
 },
 {
 "s": 149.42,
@@ -1456,7 +1500,8 @@ const SCREENS = [
 "pos": [
 26,
 46
-]
+],
+"ink": "light"
 },
 {
 "s": 151.45,
@@ -1477,7 +1522,8 @@ const SCREENS = [
 "pos": [
 26,
 46
-]
+],
+"ink": "light"
 },
 {
 "s": 153.08,
@@ -1503,7 +1549,8 @@ const SCREENS = [
 "pos": [
 26,
 46
-]
+],
+"ink": "light"
 },
 {
 "s": 154.8,
@@ -1529,7 +1576,8 @@ const SCREENS = [
 "pos": [
 26,
 46
-]
+],
+"ink": "light"
 },
 {
 "s": 156.66,
@@ -1560,7 +1608,8 @@ const SCREENS = [
 "pos": [
 26,
 46
-]
+],
+"ink": "light"
 },
 {
 "s": 158.54,
@@ -1591,7 +1640,8 @@ const SCREENS = [
 "pos": [
 26,
 46
-]
+],
+"ink": "light"
 },
 {
 "s": 160.3,
@@ -1627,7 +1677,8 @@ const SCREENS = [
 "pos": [
 26,
 46
-]
+],
+"ink": "light"
 },
 {
 "s": 162.12,
@@ -1663,7 +1714,8 @@ const SCREENS = [
 "pos": [
 26,
 46
-]
+],
+"ink": "light"
 },
 {
 "s": 163.86,
@@ -1699,7 +1751,8 @@ const SCREENS = [
 "pos": [
 26,
 46
-]
+],
+"ink": "light"
 }
 ];
 const TRANSITIONS = [
@@ -1771,19 +1824,36 @@ const screens = SCREENS.map((sc) => {
   });
   if (sc.kind === 'hook') { const g = document.createElement('span'); g.className = 'glyph'; g.textContent = '✦'; (rowEls[0] || box).appendChild(g); }
   box.dataset.size = sizeFor(sc);
-  if (sc.pos) { box.style.left = sc.pos[0] + '%'; box.style.top = sc.pos[1] + '%'; }
+  box.classList.add('ink-' + (sc.ink || 'light'));
   stage.insertBefore(box, fx);
   return { box, spans: [...box.querySelectorAll('.w')] };
 });
 
 // family check: every screen must use at most 2 font families
 // family check: every screen must use at most 2 font families (base/emphasis need not be different families)
+const famOf = r => r.includes('title') ? 'Ita' : r.includes('brk') ? 'Anton' : r.includes('em') ? 'MoR' : r.includes('hookw') ? 'Anton' : r.includes('ko') ? 'MoR' : 'Ita';
+// layout runs after the webfonts load, so widths and heights are measured with the real faces
+document.fonts.ready.then(() => {
 // fit: any screen wider than the safe width (1680px) is scaled down to fit
 screens.forEach(({ box }) => {
   const w = box.offsetWidth, base = parseFloat(box.dataset.size || 1);
   if (w * base > 1680) box.dataset.size = (1680 / w).toFixed(3);
 });
-const famOf = r => r.includes('title') ? 'Ita' : r.includes('brk') ? 'Anton' : r.includes('em') ? 'MoR' : r.includes('hookw') ? 'Anton' : r.includes('ko') ? 'MoR' : 'Ita';
+// placement: text stays inside the safe area (x 6–94%, y 8–92%).
+// If the preferred side cannot hold the line, the line moves down to the bottom band instead of being clipped.
+const SAFE = { x0: 0.06 * 1920, x1: 0.94 * 1920, y0: 0.08 * 1080, y1: 0.92 * 1080 };
+screens.forEach(({ box }, i) => {
+  const sc = SCREENS[i]; if (!sc.pos) return;
+  const size = parseFloat(box.dataset.size || 1);
+  const w = box.offsetWidth * size, h = box.offsetHeight * size;
+  let x = sc.pos[0] / 100 * 1920, y = sc.pos[1] / 100 * 1080;
+  if (x - w / 2 < SAFE.x0 || x + w / 2 > SAFE.x1) { x = 960; y = 0.84 * 1080; }
+  if (y + h / 2 > SAFE.y1) y = SAFE.y1 - h / 2;
+  if (y - h / 2 < SAFE.y0) y = SAFE.y0 + h / 2;
+  box.style.left = (x / 1920 * 100) + '%';
+  box.style.top = (y / 1080 * 100) + '%';
+});
+});
 SCREENS.forEach((sc, i) => {
   const fams = new Set(rolesFor(sc).map(famOf));
   if (fams.size > 2) console.warn('family limit exceeded at', sc.s, [...fams]);

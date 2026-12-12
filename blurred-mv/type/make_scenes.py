@@ -70,10 +70,13 @@ groups.append(make_screen([lines[0], lines[1]]))
 for line_rows in lines[2:]:
     groups.append(make_screen([line_rows]))
 
+import os
+INK = json.load(open('ink.json', encoding='utf-8')) if os.path.exists('ink.json') else {}
 for g in groups:
     if g['kind'] == 'title':
         continue
     g['pos'] = POS.get(g['s'], DEFAULT_POS)
+    g['ink'] = INK.get(str(g['s']), 'light')   # from ink.py: dark ink over bright footage
 groups.sort(key=lambda g: g['s'])
 json.dump(groups, open('scenes.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=0)
 print(len(groups), 'screens;', sum(len(g['words']) for g in groups), 'eojeol')
