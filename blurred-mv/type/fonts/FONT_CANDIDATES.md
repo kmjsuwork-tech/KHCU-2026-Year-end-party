@@ -39,6 +39,19 @@
 - Cormorant Garamond italic 300: 얇은 가라몽 이탤릭
 - DM Serif Display italic: 굵은 세리프 이탤릭
 
+## 추가 한글 (구글 폰트, OFL)
+- Nanum Gothic 800 (나눔고딕, 굵은 고딕)
+- Nanum Pen Script (펜 글씨)
+- Nanum Brush Script (붓 글씨, 영문 중심)
+- Gugi (굵은 디스플레이)
+- Hi Melody (손글씨)
+- Gaegu 700 (손글씨)
+- 추가 사양지: `fonts/specimen-extra-ko.png`
+
+## 사이트 확인 결과
+- Dafont (www.dafont.com): 접속 가능. OFL 태그가 달린 폰트는 찾지 못했습니다. 검색으로는 이름에 "ofl"이 들어간 항목만 나오고, 라이선스로 거를 방법이 없습니다. 한글 OFL 폰트는 없었습니다. 대부분 Dafont 폰트는 개인용 무료 등 별도 라이선스입니다.
+- 학교안심 / 학교나눔 폰트 사이트(www.kofont.or.kr): 허용 설정 후에도 502 응답으로 접속할 수 없습니다. 공개 DNS가 없거나 사이트가 내려가 있는 것으로 보입니다. 나눔 계열은 구글 폰트에서 OFL로 받을 수 있어서 위 목록으로 대체했습니다.
+
 ## 사양지
 - `fonts/specimen.png`: 위 후보를 같은 문장으로 비교한 이미지입니다.
 
