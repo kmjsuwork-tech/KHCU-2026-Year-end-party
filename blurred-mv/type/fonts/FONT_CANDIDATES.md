@@ -55,6 +55,114 @@
 ## 사양지
 - `fonts/specimen.png`: 위 후보를 같은 문장으로 비교한 이미지입니다.
 
+## 학교안심폰트 (KERIS, OFL)
+- 출처: https://copyright.keris.or.kr/wft/fntDwnld (사이트 본문에 "OFL(Open Font License) 폰트로 누구나 자유롭게 이용 가능"이라고 명시)
+- 받은 파일: SchsafeFont.zip (ttf 100종 + otf 100종, 라이선스 문서는 압축 파일 안에 없음)
+- 사양지: `fonts/schsafe/specimen-1.png` ~ `specimen-4.png` (전체 100종을 한 줄씩)
+- 파일 자체는 커밋하지 않았습니다(약 93MB).
+
+이름 목록 (ttf 기준, 100종):
+- Hakgyoansim Allimjang TTF B
+- Hakgyoansim Allimjang TTF R
+- Hakgyoansim Badasseugi TTF B
+- Hakgyoansim Badasseugi TTF L
+- Hakgyoansim Byeolbichhaneul TTF B
+- Hakgyoansim Byeolbichhaneul TTF L
+- Hakgyoansim Byeoljari TTF B
+- Hakgyoansim Byeoljari TTF L
+- Hakgyoansim Chilpanjiugae TTF B
+- Hakgyoansim Chilpanjiugae TTF L
+- Hakgyoansim Chulseokbu TTF B
+- Hakgyoansim Chulseokbu TTF L
+- Hakgyoansim Dunggeunmiso TTF B
+- Hakgyoansim Dunggeunmiso TTF R
+- Hakgyoansim Geurimilgi TTF R
+- Hakgyoansim Nadeuri TTF B
+- Hakgyoansim Nadeuri TTF L
+- Hakgyoansim Puzzle TTF Black
+- Hakgyoansim Puzzle TTF Outline
+- HakgyoansimBareonbatangB
+- HakgyoansimBareonbatangR
+- HakgyoansimBareondotumB
+- HakgyoansimBareondotumR
+- HakgyoansimBombanghakR
+- HakgyoansimBunpilR
+- HakgyoansimButpenB
+- HakgyoansimButpenL
+- HakgyoansimButpenM
+- HakgyoansimDeohagipenTTF
+- HakgyoansimDoldamB
+- HakgyoansimDoldamL
+- HakgyoansimDoldamM
+- HakgyoansimDotbogiR
+- HakgyoansimEunhasuR
+- HakgyoansimGaeulsopungB
+- HakgyoansimGaeulsopungL
+- HakgyoansimGajironghiTTF
+- HakgyoansimGgooreogiR
+- HakgyoansimGodeunjemokB
+- HakgyoansimGodeunjemokM
+- HakgyoansimGureumR
+- HakgyoansimJeomsimsiganB
+- HakgyoansimJiugaeR
+- HakgyoansimKkokkomaR
+- HakgyoansimKkwabaegiR
+- HakgyoansimKossuyeomR
+- HakgyoansimMabeopsaR
+- HakgyoansimMalgeunnalB
+- HakgyoansimMalgeunnalM
+- HakgyoansimMoheomgaB
+- HakgyoansimMoheomgaR
+- HakgyoansimMonggeulmonggeulR
+- HakgyoansimMulgyeolB
+- HakgyoansimMulgyeolR
+- HakgyoansimNamuL
+- HakgyoansimNamuR
+- HakgyoansimOmyomiTTF
+- HakgyoansimRikodeoR
+- HakgyoansimSamulhamR
+- HakgyoansimSantteutbatangL
+- HakgyoansimSantteutbatangM
+- HakgyoansimSantteutdotumL
+- HakgyoansimSantteutdotumM
+- HakgyoansimSonagiR
+- HakgyoansimSowoojuTTF-Black
+- HakgyoansimSowoojuTTF-Bold
+- HakgyoansimSowoojuTTF-ExtraBold
+- HakgyoansimSowoojuTTF-ExtraLight
+- HakgyoansimSowoojuTTF-Light
+- HakgyoansimSowoojuTTF-Medium
+- HakgyoansimSowoojuTTF-Regular
+- HakgyoansimSowoojuTTF-SemiBold
+- HakgyoansimSowoojuTTF-Thin
+- HakgyoansimTtwimteulR
+- HakgyoansimTuhoR
+- HakgyoansimUndongjangL
+- HakgyoansimUsanR
+- HakgyoansimWoojuR
+- HakgyoansimYeohaengR
+- Hakgyoansim_BandalL
+- Hakgyoansim_BoardmarkerR
+- Hakgyoansim_ChaekgalpiR
+- Hakgyoansim_EohangkkumigiB
+- Hakgyoansim_GongryongalR
+- Hakgyoansim_JayeonR
+- Hakgyoansim_JayusiganR
+- Hakgyoansim_KidaripungseonL
+- Hakgyoansim_ManitoR
+- Hakgyoansim_MindeulleholssiR
+- Hakgyoansim_MondangbunfilR
+- Hakgyoansim_NalgaeR
+- Hakgyoansim_OcarinaR
+- Hakgyoansim_PosterB
+- Hakgyoansim_SaekyeonpilR
+- Hakgyoansim_SangjangR
+- Hakgyoansim_SiganpyoR
+- Hakgyoansim_SketchbookR
+- Hakgyoansim_SusukkangL
+- Hakgyoansim_TteokbokkiB
+- Hakgyoansim_YieodalligiL
+
 ## 확인하지 못한 것
-- 나눔·Gmarket 등 Google Fonts 밖의 한글 폰트는 찾아보지 않았습니다.
+- 학교안심폰트 외의 Google Fonts 밖 한글 폰트는 찾아보지 않았습니다.
 - 각 폰트의 라이선스는 Google Fonts 페이지를 직접 확인하지 않았습니다. 확인이 필요합니다.
