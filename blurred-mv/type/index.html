@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>Blurred — type layer prototype</title>
+<style>
+@font-face { font-family: "PretendardBlack"; src: url("fonts/Pretendard-Black.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "InstrumentSerif"; font-style: italic; src: url("fonts/InstrumentSerif-Italic.woff2") format("woff2"); font-display: block; }
+html, body { margin: 0; background: #000; }
+#stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; background:
+  radial-gradient(ellipse 60% 55% at 72% 38%, rgba(255,170,96,.28), rgba(255,170,96,0) 70%),
+  radial-gradient(ellipse 120% 100% at 50% 50%, #2b3440 0%, #141a22 60%, #0b0f14 100%); }
+#grain { position: absolute; inset: 0; opacity: .07; pointer-events: none;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+.scene { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); white-space: nowrap;
+  color: #f1ede6; font-family: "PretendardBlack", "Pretendard", sans-serif; font-size: 104px; line-height: 1; letter-spacing: -0.02em;
+  text-shadow: 0 0 34px rgba(255,190,120,.22), 1px 0 0 rgba(255,60,110,.28), -1px 0 0 rgba(90,210,255,.28);
+  opacity: 0; will-change: filter, opacity, transform; }
+.scene.latin { font-family: "InstrumentSerif", serif; font-style: italic; font-size: 150px; letter-spacing: 0; }
+.scene.hook { font-family: "InstrumentSerif", serif; font-style: italic; font-size: 190px; letter-spacing: -0.01em; }
+.scene.hook .amber { color: #ffb36a; text-shadow: 0 0 46px rgba(255,160,80,.45), 1px 0 0 rgba(255,60,110,.3), -1px 0 0 rgba(90,210,255,.3); }
+.scene.title { font-family: "Pretendard", "PretendardBlack", sans-serif; font-size: 96px; font-weight: 300; letter-spacing: .32em; text-transform: uppercase; }
+#meta { position: absolute; left: 40px; bottom: 28px; color: rgba(255,255,255,.35); font: 20px monospace; }
+</style>
+</head>
+<body>
+<div id="stage"><div id="grain"></div></div>
+<div id="meta"></div>
+<script>
+const SCENES = [
+{
+"s": 1.0,
+"text": "Blurred",
+"kind": "title"
+},
+{
+"s": 13.32,
+"text": "불빛이 번진",
+"kind": "ko"
+},
+{
+"s": 15.0,
+"text": "유리창",
+"kind": "ko"
+},
+{
+"s": 15.72,
+"text": "그 위로",
+"kind": "ko"
+},
+{
+"s": 16.36,
+"text": "비친 너와",
+"kind": "ko"
+},
+{
+"s": 17.28,
+"text": "나",
+"kind": "ko"
+},
+{
+"s": 17.52,
+"text": "아무렇지 않은",
+"kind": "ko"
+},
+{
+"s": 18.56,
+"text": "표정",
+"kind": "ko"
+},
+{
+"s": 19.28,
+"text": "그 아래",
+"kind": "ko"
+},
+{
+"s": 19.76,
+"text": "숨겨 둔",
+"kind": "ko"
+},
+{
+"s": 20.42,
+"text": "감정",
+"kind": "ko"
+},
+{
+"s": 21.06,
+"text": "모른 척하기엔",
+"kind": "ko"
+},
+{
+"s": 22.3,
+"text": "늦었어",
+"kind": "ko"
+},
+{
+"s": 22.86,
+"text": "서로의 시선이",
+"kind": "ko"
+},
+{
+"s": 24.06,
+"text": "엉켰어",
+"kind": "ko"
+},
+{
+"s": 24.72,
+"text": "밤은 차갑게",
+"kind": "ko"
+},
+{
+"s": 25.8,
+"text": "식어",
+"kind": "ko"
+},
+{
+"s": 26.14,
+"text": "너와 난",
+"kind": "ko"
+},
+{
+"s": 26.72,
+"text": "더 뜨거워",
+"kind": "ko"
+},
+{
+"s": 28.94,
+"text": "아슬하게 좁혀지는",
+"kind": "ko"
+},
+{
+"s": 30.24,
+"text": "거리",
+"kind": "ko"
+},
+{
+"s": 30.8,
+"text": "아닌 척해도",
+"kind": "ko"
+},
+{
+"s": 31.38,
+"text": "빨라지는 숨이",
+"kind": "ko"
+},
+{
+"s": 32.6,
+"text": "흐릿하게 번진",
+"kind": "ko"
+},
+{
+"s": 33.44,
+"text": "불빛 사이",
+"kind": "ko"
+},
+{
+"s": 34.5,
+"text": "네 눈빛이",
+"kind": "ko"
+},
+{
+"s": 34.92,
+"text": "먼저 말을",
+"kind": "ko"
+},
+{
+"s": 35.7,
+"text": "걸어",
+"kind": "ko"
+},
+{
+"s": 36.18,
+"text": "감출수록 짙어지는",
+"kind": "ko"
+},
+{
+"s": 37.44,
+"text": "끌림",
+"kind": "ko"
+},
+{
+"s": 38.0,
+"text": "Don't let",
+"kind": "latin"
+},
+{
+"s": 38.68,
+"text": "this moment",
+"kind": "latin"
+},
+{
+"s": 39.38,
+"text": "die",
+"kind": "latin"
+},
+{
+"s": 39.72,
+"text": "세상이 흐려질수록",
+"kind": "ko"
+},
+{
+"s": 41.56,
+"text": "너만 더",
+"kind": "ko"
+},
+{
+"s": 42.4,
+"text": "선명해져",
+"kind": "ko"
+},
+{
+"s": 43.3,
+"text": "차가운 유리창",
+"kind": "ko"
+},
+{
+"s": 44.74,
+"text": "위로",
+"kind": "ko"
+},
+{
+"s": 45.14,
+"text": "뜨거운 숨결이",
+"kind": "ko"
+},
+{
+"s": 46.64,
+"text": "번져",
+"kind": "ko"
+},
+{
+"s": 46.96,
+"text": "아슬한 이",
+"kind": "ko"
+},
+{
+"s": 48.04,
+"text": "밤의 끝에",
+"kind": "ko"
+},
+{
+"s": 48.9,
+"text": "아직 널",
+"kind": "ko"
+},
+{
+"s": 49.44,
+"text": "놓기 싫은데",
+"kind": "ko"
+},
+{
+"s": 50.56,
+"text": "지워도 다시",
+"kind": "ko"
+},
+{
+"s": 51.46,
+"text": "번지는 맘",
+"kind": "ko"
+},
+{
+"s": 52.34,
+"text": "Nothing's clear",
+"kind": "hook"
+},
+{
+"s": 53.04,
+"text": "but you",
+"kind": "latin"
+},
+{
+"s": 53.76,
+"text": "tonight",
+"kind": "latin"
+},
+{
+"s": 68.5,
+"text": "말은 아껴,",
+"kind": "ko"
+},
+{
+"s": 69.22,
+"text": "거린 좁혀",
+"kind": "ko"
+},
+{
+"s": 69.88,
+"text": "차가운 표정,",
+"kind": "ko"
+},
+{
+"s": 70.84,
+"text": "온도는 높여",
+"kind": "ko"
+},
+{
+"s": 71.7,
+"text": "모른 척해도",
+"kind": "ko"
+},
+{
+"s": 72.54,
+"text": "시선은 고정",
+"kind": "ko"
+},
+{
+"s": 73.5,
+"text": "입술보다 먼저",
+"kind": "ko"
+},
+{
+"s": 74.62,
+"text": "들킨 감정",
+"kind": "ko"
+},
+{
+"s": 75.3,
+"text": "한 박자",
+"kind": "ko"
+},
+{
+"s": 75.76,
+"text": "늦춰, 두",
+"kind": "ko"
+},
+{
+"s": 76.4,
+"text": "눈을 맞춰",
+"kind": "ko"
+},
+{
+"s": 77.12,
+"text": "가빠진 숨에도",
+"kind": "ko"
+},
+{
+"s": 77.86,
+"text": "박자는 안",
+"kind": "ko"
+},
+{
+"s": 78.54,
+"text": "놓쳐",
+"kind": "ko"
+},
+{
+"s": 78.94,
+"text": "No alibi,",
+"kind": "latin"
+},
+{
+"s": 80.06,
+"text": "no disguise",
+"kind": "latin"
+},
+{
+"s": 80.9,
+"text": "네 눈이",
+"kind": "ko"
+},
+{
+"s": 81.44,
+"text": "먼저 자백해",
+"kind": "ko"
+},
+{
+"s": 82.84,
+"text": "차갑게 굴어도",
+"kind": "ko"
+},
+{
+"s": 83.64,
+"text": "달아오른 공기",
+"kind": "ko"
+},
+{
+"s": 85.0,
+"text": "태연한 표정에",
+"kind": "ko"
+},
+{
+"s": 85.48,
+"text": "숨겨 놓은",
+"kind": "ko"
+},
+{
+"s": 86.1,
+"text": "열기",
+"kind": "ko"
+},
+{
+"s": 86.56,
+"text": "흐릿하게 무너지는",
+"kind": "ko"
+},
+{
+"s": 87.82,
+"text": "초점",
+"kind": "ko"
+},
+{
+"s": 88.26,
+"text": "그 안에",
+"kind": "ko"
+},
+{
+"s": 88.7,
+"text": "선명해지는 네",
+"kind": "ko"
+},
+{
+"s": 89.76,
+"text": "모습",
+"kind": "ko"
+},
+{
+"s": 90.14,
+"text": "망설일수록 짙어지는",
+"kind": "ko"
+},
+{
+"s": 91.44,
+"text": "떨림",
+"kind": "ko"
+},
+{
+"s": 92.02,
+"text": "Don't let",
+"kind": "latin"
+},
+{
+"s": 92.64,
+"text": "this moment",
+"kind": "latin"
+},
+{
+"s": 93.26,
+"text": "die",
+"kind": "latin"
+},
+{
+"s": 123.35,
+"text": "말없이 네가",
+"kind": "ko"
+},
+{
+"s": 123.86,
+"text": "다가와",
+"kind": "ko"
+},
+{
+"s": 126.22,
+"text": "창밖의 불빛은",
+"kind": "ko"
+},
+{
+"s": 127.94,
+"text": "멀어져",
+"kind": "ko"
+},
+{
+"s": 129.78,
+"text": "숨길 이유도",
+"kind": "ko"
+},
+{
+"s": 131.24,
+"text": "없잖아",
+"kind": "ko"
+},
+{
+"s": 133.85,
+"text": "So close,",
+"kind": "hook"
+},
+{
+"s": 134.72,
+"text": "we lose",
+"kind": "latin"
+},
+{
+"s": 136.16,
+"text": "the line",
+"kind": "hook"
+},
+{
+"s": 138.65,
+"text": "아침이 오면",
+"kind": "ko"
+},
+{
+"s": 139.4,
+"text": "이 밤도",
+"kind": "ko"
+},
+{
+"s": 142.56,
+"text": "유리창에 서린",
+"kind": "ko"
+},
+{
+"s": 143.4,
+"text": "김처럼",
+"kind": "ko"
+},
+{
+"s": 145.14,
+"text": "없었던 듯",
+"kind": "ko"
+},
+{
+"s": 145.45,
+"text": "아무 일도",
+"kind": "ko"
+},
+{
+"s": 147.25,
+"text": "사라지고 말까",
+"kind": "ko"
+},
+{
+"s": 147.68,
+"text": "한 번만",
+"kind": "ko"
+},
+{
+"s": 148.38,
+"text": "더 날",
+"kind": "ko"
+},
+{
+"s": 148.86,
+"text": "바라봐",
+"kind": "ko"
+},
+{
+"s": 149.42,
+"text": "Stay until",
+"kind": "latin"
+},
+{
+"s": 150.14,
+"text": "the morning",
+"kind": "hook"
+},
+{
+"s": 150.94,
+"text": "light",
+"kind": "hook"
+},
+{
+"s": 151.45,
+"text": "세상이 흐려질수록",
+"kind": "ko"
+},
+{
+"s": 153.08,
+"text": "너만 더",
+"kind": "ko"
+},
+{
+"s": 153.92,
+"text": "선명해져",
+"kind": "ko"
+},
+{
+"s": 154.8,
+"text": "차가운 유리창",
+"kind": "ko"
+},
+{
+"s": 156.28,
+"text": "너머",
+"kind": "ko"
+},
+{
+"s": 156.66,
+"text": "뜨거운 우리의",
+"kind": "ko"
+},
+{
+"s": 157.9,
+"text": "밤이 번져",
+"kind": "ko"
+},
+{
+"s": 158.54,
+"text": "아슬한 이",
+"kind": "ko"
+},
+{
+"s": 159.58,
+"text": "밤의 끝에",
+"kind": "ko"
+},
+{
+"s": 160.3,
+"text": "조금 더",
+"kind": "ko"
+},
+{
+"s": 161.02,
+"text": "널 안고",
+"kind": "ko"
+},
+{
+"s": 161.48,
+"text": "싶은데",
+"kind": "ko"
+},
+{
+"s": 162.12,
+"text": "아침도 지울",
+"kind": "ko"
+},
+{
+"s": 163.06,
+"text": "수 없는",
+"kind": "ko"
+},
+{
+"s": 163.42,
+"text": "맘",
+"kind": "ko"
+},
+{
+"s": 163.86,
+"text": "Nothing's clear",
+"kind": "hook"
+},
+{
+"s": 164.58,
+"text": "but you",
+"kind": "latin"
+},
+{
+"s": 165.3,
+"text": "tonight",
+"kind": "latin"
+}
+];
+const HOOK = new Set(["clear", "close", "line", "morning", "light"]);
+const stage = document.getElementById('stage');
+const meta = document.getElementById('meta');
+// entrance/exit are capped to the scene length so short scenes still finish their motion
+const dur = i => (i + 1 < SCENES.length ? SCENES[i + 1].s : SCENES[i].s + 4) - SCENES[i].s;
+const ENTER = i => Math.min(0.6, dur(i) * 0.45);
+const EXIT  = i => Math.min(0.35, dur(i) * 0.3);
+const ease = x => 1 - Math.pow(1 - x, 3);
+const clamp = x => Math.max(0, Math.min(1, x));
+
+// build DOM once
+const els = SCENES.map((sc, i) => {
+  const el = document.createElement('div');
+  el.className = 'scene ' + sc.kind;
+  if (sc.kind === 'hook') {
+    el.innerHTML = sc.text.split(' ').map(w => {
+      const k = w.replace(/[^a-z]/gi, '').toLowerCase();
+      return HOOK.has(k) ? `<span class="amber">${w}</span>` : w;
+    }).join(' ');
+  } else {
+    el.textContent = sc.text;
+  }
+  stage.appendChild(el);
+  return el;
+});
+const endOf = i => (i + 1 < SCENES.length) ? SCENES[i + 1].s : SCENES[i].s + 4;
+
+// pure function of song time t (seconds) — used for every frame
+function setTime(t) {
+  let active = -1;
+  for (let i = 0; i < SCENES.length; i++) { if (t >= SCENES[i].s) active = i; else break; }
+  els.forEach((el, i) => {
+    if (i !== active) { el.style.opacity = 0; return; }
+    const s = SCENES[i].s, e = endOf(i);
+    const en = ENTER(i), ex = EXIT(i);
+    const pin = clamp((t - s) / en), pout = clamp((t - (e - ex)) / ex);
+    const a = ease(pin) * (1 - ease(pout));
+    const blur = (1 - ease(pin)) * 18 + ease(pout) * 14;
+    const dy = (1 - ease(pin)) * 14 - ease(pout) * 10;
+    el.style.opacity = a.toFixed(4);
+    el.style.filter = `blur(${blur.toFixed(2)}px)`;
+    el.style.transform = `translate(-50%, calc(-50% + ${dy.toFixed(2)}px))`;
+  });
+  meta.textContent = `t=${t.toFixed(2)}s  scene=${active}`;
+}
+window.setTime = setTime;
+setTime(0);
+</script>
+</body>
+</html>
