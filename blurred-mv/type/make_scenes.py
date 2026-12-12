@@ -5,8 +5,8 @@ import json, csv, re
 HOOK = {"clear", "close", "line", "morning", "light"}  # amber hook words (max 5)
 MAX_PER_SCREEN = 3
 rows = list(csv.DictReader(open('../words.tsv', encoding='utf-8'), delimiter='\t'))
-# intro credit: "NØX Present" only (no song title); small, thin, visible from 1.5s for >2.5s
-groups = [{"s": 1.5, "e": 5.0, "kind": "title", "words": [{"t": "NØX", "s": 1.5}, {"t": "Present", "s": 1.9}]}]
+# intro credit: "NØX Present" only (no song title); small, thin, left third, 0:02–0:12.9 (motion-design BLURRED_KEYFRAMES)
+groups = [{"s": 2.0, "e": 12.9, "kind": "title", "words": [{"t": "NØX", "s": 2.0}, {"t": "Present", "s": 2.4}]}]
 i = 0
 while i < len(rows):
     line = rows[i]['line']; line_rows = []
