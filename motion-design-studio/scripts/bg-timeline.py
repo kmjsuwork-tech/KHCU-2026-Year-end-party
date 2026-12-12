@@ -1,13 +1,17 @@
 #!/usr/bin/env python3
-"""Background track for a lyric video, built from clips named by SRT time.
+r"""Background track for a lyric video, built from clips named by SRT time.
 
 Naming rule (zero-padded, so sorting by name = timeline order):
-    BG_<MMmSSsmmm>-<MMmSSsmmm>_<section>.mp4      e.g. BG_00m13s200-00m27s450_verse1.mp4
-The first time is where the clip starts on the song timeline; the second is where its section ends.
+    <MMmSSsmmm>_<first lyric of the clip>.mp4     e.g. 00m13s400_불빛이 번진 유리창.mp4
+    <MMmSSsmmm>_<label>.mp4  for stretches with no lyrics   e.g. 01m34s000_break-01.mp4
+The time is where the clip starts on the song timeline. Characters that are not allowed in file
+names (/ \ : * ? " < > |) are dropped from the lyric. The older form BG_<start>-<end>_<section>.mp4 still works.
 
 Commands
-  names  <song.srt> <sections>          print the file name for each section
-         sections = "1-4:verse1,5-8:pre1,9-16:chorus1,..."  (SRT line ranges)
+  names  <song.srt> <clips>             print the file name for each clip
+         clips = "1-4,5-8,9-16,@94.0:break-01,@97.6:break-02,..."
+         a-b   = the clip covers SRT lines a..b and is named after line a's lyric
+         @T:label = a clip starting at T seconds with no lyric (intro, dance break, outro)
   build  <clip_dir> <out.mp4> [--duration S] [--size 1920x1080] [--fps 30] [--xfade 0]
          Each clip covers the song from its start time until the next clip's start
          (the last one until its own end time, or --duration). A clip shorter than its slot
@@ -18,10 +22,23 @@ Commands
 import os, re, sys, subprocess, tempfile
 
 PAT = re.compile(r'BG_(\d+)m(\d+)s(\d+)-(\d+)m(\d+)s(\d+)(?:_([^.]*))?\.(mp4|mov|webm|mkv)$', re.I)
+PAT2 = re.compile(r'(\d+)m(\d+)s(\d+)_(.+)\.(mp4|mov|webm|mkv)$', re.I)
+BAD = re.compile(r'[\\/:*?"<>|\x00-\x1f]')
 
 def fmt(t):
     ms = round(t * 1000); m, ms = divmod(ms, 60000); s, ms = divmod(ms, 1000)
     return f'{m:02d}m{s:02d}s{ms:03d}'
+
+def srt_lines(path):
+    txt = open(path, encoding='utf-8-sig').read().replace('\r', '')
+    out = []
+    for block in re.split(r'\n\s*\n', txt.strip()):
+        rows = block.split('\n')
+        for i, r in enumerate(rows):
+            if '-->' in r:
+                out.append(' '.join(x.strip() for x in rows[i + 1:] if x.strip()))
+                break
+    return out
 
 def srt_times(path):
     txt = open(path, encoding='utf-8-sig').read().replace('\r', '')
@@ -34,11 +51,16 @@ def srt_times(path):
     return out
 
 def cmd_names(srt, spec):
-    lines = srt_times(srt)
-    for part in spec.split(','):
-        rng, name = part.split(':')
+    times, texts = srt_times(srt), srt_lines(srt)
+    for part in [p.strip() for p in spec.split(',') if p.strip()]:
+        if part.startswith('@'):
+            t, label = part[1:].split(':', 1)
+            print(f'{fmt(float(t))}_{label}.mp4')
+            continue
+        rng = part.split(':')[0]
         a, b = (int(x) for x in rng.split('-')) if '-' in rng else (int(rng),) * 2
-        print(f'BG_{fmt(lines[a - 1][0])}-{fmt(lines[b - 1][1])}_{name}.mp4   (SRT {a}-{b})')
+        lyric = re.sub(r'\s+', ' ', BAD.sub('', texts[a - 1])).strip().rstrip('.')
+        print(f'{fmt(times[a - 1][0])}_{lyric}.mp4   (SRT {a}-{b})')
 
 def opt(args, name, default):
     return args[args.index(name) + 1] if name in args else default
@@ -46,18 +68,26 @@ def opt(args, name, default):
 def cmd_build(d, out, args):
     clips = []
     for f in sorted(os.listdir(d)):
-        m = PAT.match(f)
-        if not m:
+        m, m2 = PAT.match(f), PAT2.match(f)
+        if m:
+            g = m.groups()
+            s = int(g[0]) * 60 + int(g[1]) + int(g[2]) / 1000
+            e = int(g[3]) * 60 + int(g[4]) + int(g[5]) / 1000
+        elif m2:
+            g = m2.groups()
+            s = int(g[0]) * 60 + int(g[1]) + int(g[2]) / 1000
+            e = None  # runs until the next clip, or --duration
+        else:
             continue
-        g = m.groups()
-        s = int(g[0]) * 60 + int(g[1]) + int(g[2]) / 1000
-        e = int(g[3]) * 60 + int(g[4]) + int(g[5]) / 1000
         clips.append((s, e, os.path.join(d, f)))
     if not clips:
-        sys.exit('no clips named BG_MMmSSsmmm-MMmSSsmmm_*.mp4 in ' + d)
+        sys.exit('no clips named MMmSSsmmm_<lyric>.mp4 (or BG_<start>-<end>_*.mp4) in ' + d)
     clips.sort()
     W, H = opt(args, '--size', '1920x1080').split('x'); fps = opt(args, '--fps', '30')
-    X = float(opt(args, '--xfade', '0')); total = float(opt(args, '--duration', clips[-1][1]))
+    X = float(opt(args, '--xfade', '0'))
+    if '--duration' not in args and clips[-1][1] is None:
+        sys.exit('the last clip has no end time in its name: pass --duration <song length>')
+    total = float(opt(args, '--duration', clips[-1][1]))
     if clips[0][0] > 0.001:
         clips.insert(0, (0.0, clips[0][0], None))  # black lead-in
     tmp = tempfile.mkdtemp(prefix='bgtl-')
@@ -77,7 +107,7 @@ def cmd_build(d, out, args):
         print(f'{s:8.3f}-{end:8.3f}s  {os.path.basename(f) if f else "(black)"}')
     if X <= 0 or len(segs) == 1:
         lst = os.path.join(tmp, 'list.txt')
-        open(lst, 'w').write(''.join(f"file '{p}'\n" for p, _, _ in segs))
+        open(lst, 'w').write(''.join("file '" + p.replace("'", "'\\''") + "'\n" for p, _, _ in segs))
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', lst, '-c', 'copy', out], check=True)
     else:
         ins, fc, prev, acc = [], [], '[0:v]', segs[0][2]

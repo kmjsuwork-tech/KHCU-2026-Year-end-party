@@ -18,21 +18,26 @@ Claude: 구간 표 + Midjourney 프롬프트 + 파일 이름 목록
 ### 파일 이름 규칙
 
 ```
-BG_<시작>-<끝>_<구간>.mp4        시간 형식: MMmSSsmmm (분, 초, 밀리초, 0 채움)
-예) BG_00m13s200-00m27s450_verse1.mp4
-    BG_00m27s500-00m41s900_pre1.mp4
-    BG_00m42s000-01m05s300_chorus1.mp4
+<시작>_<가사>.mp4             시간 형식: MMmSSsmmm (분, 초, 밀리초, 0 채움)
+예) 00m13s400_불빛이 번진 유리창.mp4
+    00m29s100_아슬하게 좁혀지는 거리.mp4
+    00m40s000_세상이 흐려질수록.mp4
+가사가 없는 구간은 가사 대신 이름표:
+    00m00s000_intro.mp4
+    01m34s000_break-01.mp4
 ```
 
-- **시작** = 그 구간 첫 SRT 줄의 시작 시간, **끝** = 마지막 SRT 줄의 끝 시간입니다.
+- **시작** = 그 클립이 맡는 첫 SRT 줄의 시작 시간, **가사** = 그 줄의 가사입니다.
 - 0을 채운 형식이라 **이름순 정렬이 곧 타임라인 순서**입니다.
-- 한 구간에 영상이 여러 개면 SRT 줄 범위를 나눠 각각 이름을 붙입니다.
-- 이름 목록은 SRT에서 자동으로 뽑습니다.
+- 각 클립은 다음 클립의 시작 시간까지 화면을 채웁니다. 끝 시간은 이름에 넣지 않습니다.
+- 파일 이름에 못 쓰는 문자(`/ \ : * ? " < > |`)는 가사에서 빠집니다.
+- 이름 목록은 SRT에서 자동으로 뽑습니다. 예전 형식 `BG_<시작>-<끝>_<구간>.mp4`도 그대로 읽습니다.
 
 ```bash
 S=motion-design-studio/scripts/bg-timeline.py
-python3 $S names song.srt "1-4:verse1,5-8:pre1,9-16:chorus1,17-22:verse2"
-# BG_00m13s200-00m27s450_verse1.mp4   (SRT 1-4) ...
+python3 $S names song.srt "@0:intro,1-4,5-8,9-14,15-22,@94.0:break-01,@97.6:break-02"
+# 00m00s000_intro.mp4
+# 00m13s400_불빛이 번진 유리창.mp4   (SRT 1-4) ...
 ```
 
 ### Midjourney 작업 규칙
@@ -46,7 +51,7 @@ python3 $S names song.srt "1-4:verse1,5-8:pre1,9-16:chorus1,17-22:verse2"
 ### 이어 붙이기
 
 ```bash
-python3 $S build bg_clips/ renders/bg.mp4 --duration 165.0            # 컷 전환
+python3 $S build bg_clips/ renders/bg.mp4 --duration 165.0            # 컷 전환 (--duration 필수: 곡 길이)
 python3 $S build bg_clips/ renders/bg.mp4 --duration 165.0 --xfade 0.6  # 0.6초 디졸브
 ```
 
