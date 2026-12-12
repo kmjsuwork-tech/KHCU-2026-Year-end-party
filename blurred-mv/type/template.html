@@ -12,12 +12,13 @@ html, body { margin: 0; background: #000; }
   radial-gradient(ellipse 120% 100% at 50% 50%, #2b3440 0%, #141a22 60%, #0b0f14 100%); }
 #grain { position: absolute; inset: 0; opacity: .07; pointer-events: none;
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
-.scene { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); white-space: nowrap;
+.scene { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); white-space: nowrap; display: flex; gap: .3em; align-items: baseline;
   color: #f1ede6; font-family: "PretendardBlack", "Pretendard", sans-serif; font-size: 104px; line-height: 1; letter-spacing: -0.02em;
   text-shadow: 0 0 34px rgba(255,190,120,.22), 1px 0 0 rgba(255,60,110,.28), -1px 0 0 rgba(90,210,255,.28);
   opacity: 0; will-change: filter, opacity, transform; }
 .scene.latin { font-family: "InstrumentSerif", serif; font-style: italic; font-size: 150px; letter-spacing: 0; }
 .scene.hook { font-family: "InstrumentSerif", serif; font-style: italic; font-size: 190px; letter-spacing: -0.01em; }
+.w { display: inline-block; opacity: 0; }
 .scene.hook .amber { color: #ffb36a; text-shadow: 0 0 46px rgba(255,160,80,.45), 1px 0 0 rgba(255,60,110,.3), -1px 0 0 rgba(90,210,255,.3); }
 .scene.title { font-family: "Pretendard", "PretendardBlack", sans-serif; font-size: 96px; font-weight: 300; letter-spacing: .32em; text-transform: uppercase; }
 #meta { position: absolute; left: 40px; bottom: 28px; color: rgba(255,255,255,.35); font: 20px monospace; }
@@ -27,51 +28,53 @@ html, body { margin: 0; background: #000; }
 <div id="stage"><div id="grain"></div></div>
 <div id="meta"></div>
 <script>
-const SCENES = __SCENES__;
+const SCREENS = __SCENES__;
 const HOOK = new Set(["clear", "close", "line", "morning", "light"]);
 const stage = document.getElementById('stage');
 const meta = document.getElementById('meta');
-// entrance/exit are capped to the scene length so short scenes still finish their motion
-const dur = i => (i + 1 < SCENES.length ? SCENES[i + 1].s : SCENES[i].s + 4) - SCENES[i].s;
-const ENTER = i => Math.min(0.6, dur(i) * 0.45);
-const EXIT  = i => Math.min(0.35, dur(i) * 0.3);
 const ease = x => 1 - Math.pow(1 - x, 3);
 const clamp = x => Math.max(0, Math.min(1, x));
+const WORD_ENTER = 0.5;   // each eojeol's own blur-to-focus pop
+const SCREEN_EXIT = 0.35; // whole screen blurs out before the next screen
+const endOf = i => (i + 1 < SCREENS.length) ? SCREENS[i + 1].s : SCREENS[i].s + 4;
 
-// build DOM once
-const els = SCENES.map((sc, i) => {
-  const el = document.createElement('div');
-  el.className = 'scene ' + sc.kind;
-  if (sc.kind === 'hook') {
-    el.innerHTML = sc.text.split(' ').map(w => {
-      const k = w.replace(/[^a-z]/gi, '').toLowerCase();
-      return HOOK.has(k) ? `<span class="amber">${w}</span>` : w;
-    }).join(' ');
-  } else {
-    el.textContent = sc.text;
-  }
-  stage.appendChild(el);
-  return el;
+// one container per screen; one span per eojeol
+const screens = SCREENS.map(sc => {
+  const box = document.createElement('div');
+  box.className = 'scene ' + sc.kind;
+  sc.words.forEach(w => {
+    const span = document.createElement('span');
+    span.className = 'w';
+    const k = w.t.replace(/[^a-z]/gi, '').toLowerCase();
+    span.innerHTML = (sc.kind === 'hook' && HOOK.has(k)) ? `<span class="amber">${w.t}</span>` : w.t;
+    box.appendChild(span);
+  });
+  stage.appendChild(box);
+  return { box, spans: [...box.querySelectorAll('.w')] };
 });
-const endOf = i => (i + 1 < SCENES.length) ? SCENES[i + 1].s : SCENES[i].s + 4;
 
 // pure function of song time t (seconds) — used for every frame
 function setTime(t) {
   let active = -1;
-  for (let i = 0; i < SCENES.length; i++) { if (t >= SCENES[i].s) active = i; else break; }
-  els.forEach((el, i) => {
-    if (i !== active) { el.style.opacity = 0; return; }
-    const s = SCENES[i].s, e = endOf(i);
-    const en = ENTER(i), ex = EXIT(i);
-    const pin = clamp((t - s) / en), pout = clamp((t - (e - ex)) / ex);
-    const a = ease(pin) * (1 - ease(pout));
-    const blur = (1 - ease(pin)) * 18 + ease(pout) * 14;
-    const dy = (1 - ease(pin)) * 14 - ease(pout) * 10;
-    el.style.opacity = a.toFixed(4);
-    el.style.filter = `blur(${blur.toFixed(2)}px)`;
-    el.style.transform = `translate(-50%, calc(-50% + ${dy.toFixed(2)}px))`;
+  for (let i = 0; i < SCREENS.length; i++) { if (t >= SCREENS[i].s) active = i; else break; }
+  screens.forEach((sc, i) => {
+    if (i !== active) { sc.box.style.opacity = 0; return; }
+    const e = endOf(i), s = SCREENS[i].s;
+    const dur = e - s;
+    const pout = clamp((t - (e - Math.min(SCREEN_EXIT, dur * 0.3))) / Math.min(SCREEN_EXIT, dur * 0.3));
+    sc.box.style.opacity = (1 - ease(pout)).toFixed(4);
+    sc.spans.forEach((span, j) => {
+      const ws = SCREENS[i].words[j].s;
+      const en = Math.min(WORD_ENTER, Math.max(0.12, (e - ws) * 0.5));
+      const pin = clamp((t - ws) / en);
+      if (t < ws) { span.style.opacity = 0; return; }
+      const dy = (1 - ease(pin)) * 14;
+      span.style.opacity = ease(pin).toFixed(4);
+      span.style.filter = `blur(${((1 - ease(pin)) * 16).toFixed(2)}px)`;
+      span.style.transform = `translateY(${dy.toFixed(2)}px)`;
+    });
   });
-  meta.textContent = `t=${t.toFixed(2)}s  scene=${active}`;
+  meta.textContent = `t=${t.toFixed(2)}s  screen=${active}`;
 }
 window.setTime = setTime;
 setTime(0);
