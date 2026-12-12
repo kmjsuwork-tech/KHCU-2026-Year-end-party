@@ -63,34 +63,31 @@ SRT 줄 번호는 `blurred.srt` 기준입니다. 구간 이름은 제공하신 �
 
 ## 4. 파일 이름
 
-이름 형식은 `BG_<시작>-<끝>_<구간>.mp4`입니다. 시작은 구간 첫 줄의 시작 시간, 끝은 마지막 줄의 끝 시간입니다. 브레이크 클립은 비트 기준으로 잘랐습니다.
+이름 형식은 `<시작>_<가사>.mp4`입니다. 시간은 `MMmSSsmmm`(0 채움)이라 이름순이 곧 타임라인 순서입니다. 가사는 그 클립이 처음 덮는 SRT 줄입니다. 가사가 없는 구간은 라벨을 씁니다. 끝 시간은 넣지 않습니다. 각 클립은 다음 클립이 시작할 때까지 재생되고, 마지막 클립은 `--duration`(180.84초)까지 재생됩니다. 금지 문자(`/ \ : * ? " < > |`)는 가사에서 뺍니다.
 
 ```
-BG_00m00s000-00m13s400_intro.mp4
-BG_00m13s400-00m20s750_verse1.mp4
-BG_00m20s800-00m29s000_pre1.mp4
-BG_00m29s100-00m36s250_verse2.mp4
-BG_00m36s300-00m39s900_hook1.mp4
-BG_00m40s000-00m54s400_chorus1.mp4
-BG_01m08s750-01m15s900_verse3.mp4
-BG_01m15s950-01m23s150_pre2.mp4
-BG_01m23s200-01m30s350_verse4.mp4
-BG_01m30s400-01m34s000_hook2.mp4
-BG_01m34s000-01m37s830_break-01.mp4
-BG_01m37s830-01m41s420_break-02.mp4
-BG_01m41s420-01m45s020_break-03.mp4
-BG_01m45s020-01m48s620_break-04.mp4
-BG_01m48s620-01m52s220_break-05.mp4
-BG_01m52s220-01m55s820_break-06.mp4
-BG_01m55s820-01m59s420_break-07.mp4
-BG_01m59s420-02m03s350_break-08.mp4
-BG_02m03s350-02m18s100_bridge.mp4
-BG_02m18s650-02m31s400_pre3.mp4
-BG_02m31s450-02m45s850_chorus2.mp4
-BG_02m45s900-03m00s840_outro.mp4
+00m00s000_intro.mp4
+00m13s400_불빛이 번진 유리창.mp4
+00m20s800_모른 척하기엔 늦었어.mp4
+00m29s100_아슬하게 좁혀지는 거리.mp4
+00m40s000_세상이 흐려질수록.mp4
+01m34s000_break-01.mp4
+01m37s830_break-02.mp4
+01m41s420_break-03.mp4
+01m45s020_break-04.mp4
+01m48s620_break-05.mp4
+01m52s220_break-06.mp4
+01m55s820_break-07.mp4
+01m59s420_break-08.mp4
+01m08s750_말은 아껴, 거린 좁혀.mp4
+01m23s200_차갑게 굴어도 달아오른 공기.mp4
+02m03s350_말없이 네가 다가와.mp4
+02m18s650_아침이 오면 이 밤도.mp4
+02m31s450_세상이 흐려질수록.mp4
+02m45s900_outro.mp4
 ```
 
-참고: 구간 사이에 빈틈이 있으면 앞 클립이 다음 클립 시작까지 채웁니다. 인트로와 아웃트로 이름은 제가 정한 것이고, 나머지 이름은 `bg-timeline.py`로 SRT 기준 자동 생성한 값입니다. `break-NN` 이름은 `bg-timeline.py`가 아니라 위 비트 맵으로 직접 정한 값입니다.
+참고: 절 구간의 시작 줄은 `bg-timeline.py names`로 자동 생성했습니다. 라벨 구간(intro, break, outro)은 시간을 직접 지정했습니다. 이 목록의 순서는 시간순이 아니라 구간표 순서입니다. 파일 이름 자체는 시간으로 정렬됩니다. `bg-timeline.py build`는 `--duration 180.84`를 함께 넣어 실행합니다.
 
 ## 5. Midjourney 프롬프트
 
@@ -100,7 +97,7 @@ BG_02m45s900-03m00s840_outro.mp4
 
 | 구간 | 프롬프트 (머리말 뒤에 붙임) |
 |---|---|
-| intro | `slow-breathing haze of pale light, edges smearing and resolving, one thin amber seam at the frame edge` |
+| intro | `a single sheer silk drape lifting slowly in still air, slow-breathing haze of pale light, one thin amber seam at the frame edge` |
 | verse1 | `soft halo bloom drifting across a dark blue-grey field, light smearing then settling into one soft edge` |
 | pre1 | `humid haze thickening over a cold surface, texture breathing in and out of focus, amber glow dimming` |
 | verse2 | `light refracted in layers, a faint diagonal sheen moving slowly through soft blur` |
@@ -127,8 +124,7 @@ BG_02m45s900-03m00s840_outro.mp4
 
 ## 6. 확인이 필요한 항목
 
-1. **구간 이름**: 4줄 묶음 기준을 따랐습니다. 1–8을 한 절로 보는 안은 §9를 참고하세요.
-2. **브레이크 비트와 드롭**: 비트는 자동 추정입니다. 귀로 확인해 주세요. 드롭 위치가 다르면 break-04 경계를 옮깁니다.
+2. **브레이크 비트와 드롭**: 비트는 자동 추정입니다. 드롭 1:48.6은 사용자가 나중에 귀로 확인합니다.
 3. **0:54–1:08 간주**: 가사가 없고 전용 클립이 없습니다. 지금은 chorus1 클립이 14초 동안 채웁니다. 전용 클립이 필요하면 알려 주세요.
 
 ## 7. 트랜지션 목록 (합성 화면 재분할, §5-6)
@@ -144,10 +140,10 @@ BG_02m45s900-03m00s840_outro.mp4
 | 2:31.45 | 1.0s | shards (조각 분해) | final chorus 진입. 띠가 여러 개로 늘어남 |
 | 2:45.9 | 1.5s | slow dissolve (느린 디졸브) | outro. 흐림이 걷힘 |
 
-### 오브제 제안 (승인 전에는 쓰지 않습니다)
+### 오브제 (승인됨)
 
-하이패션 원칙에 따라 오브제는 최대 1~3곳으로 제한합니다. 아래는 제안입니다.
-- 인트로: 바람에 흔들리는 실크 천 한 장(1곳). 승인이 필요합니다.
+하이패션 원칙에 따라 오브제는 1곳으로 제한합니다. 사용자가 승인했습니다.
+- 인트로: 바람에 흔들리는 실크 천 한 장(1곳). 나중에 사용자가 수정할 수 있습니다.
 
 그 밖의 장면에는 오브제를 쓰지 않습니다.
 
@@ -156,12 +152,14 @@ BG_02m45s900-03m00s840_outro.mp4
 - 기본: 한 장면은 1~2어절, 3어절 이상은 쓰지 않습니다. 단어는 박자에 맞춰 하나씩 나타납니다.
 - 한 줄 전체를 한 장면에 넣는 것은 bridge, outro, 또는 훅처럼 한 문장으로 읽혀야 할 때만 씁니다. 그때도 단어를 하나씩 쌓습니다.
 - 완급은 크기보다 밀도와 속도 대비로 만듭니다. 글자가 크지 않아도 됩니다.
-- **필요한 것: 단어 단위 타이밍.** 현재 SRT는 줄 단위라 단어별 등장 시간을 알 수 없습니다. 음원 기준 강제 정렬(forced alignment) 또는 사용자 제공 단어 타이밍이 필요합니다.
+- **단어 단위 타이밍 (완료)**: `words.srt`(어절 단위 210개 큐)와 `words.tsv`(줄, 어절, 시작, 끝, 출처)가 있습니다. Whisper medium으로 단어 타임스탬프를 뽑아, 사용자 가사 시트의 어절에 맞췄습니다. 191개는 Whisper 단어와 맞았고, 19개는 줄 구간 안에서 글자 수 비율로 나눴습니다(`source=interp`). 가사 텍스트는 사용자 시트를 그대로 썼습니다.
+- 37줄 이후는 기본 전사에서 환각(“이 노래는 제 3번째 곡입니다”)이 나와서, 122–168초 구간만 가사 힌트를 주고 다시 돌렸습니다. 재실행 결과는 SRT 줄 시간과 맞았습니다.
+- 오타 주의: 전사 결과에 "서린 김처럼"→"리핀처럼", "숨겨둔"→"숨겨 둔" 같은 차이가 있지만, 표기는 사용자 가사 기준입니다.
 - 글로우와 미세한 색수차, 글리프 장식(예: O 안의 별)은 레퍼런스 확인 후 적용합니다. 레퍼런스는 Motion Design 세션 브랜치의 `references/type-*.jpg`입니다.
 
-## 9. 열린 결정
+## 9. 결정 기록
 
-1. 구간 이름: 4줄 묶음 기준(현재) 또는 1–8 한 절 / 9–14 프리 기준.
-2. 브레이크 해석과 비트 맵 확인(§6-2).
-3. 오브제 제안(인트로 실크 천 1곳)의 승인 여부.
-4. 단어 단위 타이밍 확보 방법.
+1. 구간 이름: 4줄 묶음 기준(확정). 파일 이름은 `시작_가사` 형식(확정).
+2. 브레이크 비트와 드롭 1:48.6: 현재 값 유지. 사용자가 나중에 귀로 확인합니다.
+3. 인트로 실크 천 오브제: 승인.
+4. 단어 단위 타이밍: 완료(§8).
