@@ -4,8 +4,14 @@
 <meta charset="utf-8">
 <title>Blurred — type layer prototype</title>
 <style>
-@font-face { font-family: "PretendardBlack"; src: url("fonts/Pretendard-Black.woff2") format("woff2"); font-display: block; }
-@font-face { font-family: "InstrumentSerif"; font-style: italic; src: url("fonts/InstrumentSerif-Italic.woff2") format("woff2"); font-display: block; }
+/* Chosen type system (max 2 families per screen):
+   KO base/emph: 학교안심 모험가 R / B · KO style: 학교안심 더하기펜
+   EN base: Italiana · EN emph: Anton */
+@font-face { font-family: "MoR"; src: url("fonts/chosen/HakgyoansimMoheomgaR.ttf") format("truetype"); font-display: block; }
+@font-face { font-family: "MoB"; src: url("fonts/chosen/HakgyoansimMoheomgaB.ttf") format("truetype"); font-display: block; }
+@font-face { font-family: "Deo"; src: url("fonts/chosen/HakgyoansimDeohagipenTTF.ttf") format("truetype"); font-display: block; }
+@font-face { font-family: "Ita"; src: url("fonts/chosen/Italiana-Regular.ttf") format("truetype"); font-display: block; }
+@font-face { font-family: "Anton"; src: url("fonts/chosen/Anton-Regular.ttf") format("truetype"); font-display: block; }
 html, body { margin: 0; background: #000; }
 #stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; background:
   radial-gradient(ellipse 60% 55% at 72% 38%, rgba(255,170,96,.28), rgba(255,170,96,0) 70%),
@@ -17,15 +23,18 @@ html, body { margin: 0; background: #000; }
 .bar { position: absolute; left: 0; right: 0; height: 120px; background: #000; z-index: 5; }
 .bar.top { top: 0; } .bar.bot { bottom: 0; }
 .scene { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); white-space: nowrap; display: flex; gap: .3em; align-items: baseline;
-  color: #f4efe7; font-family: "PretendardBlack", sans-serif; font-size: 104px; line-height: 1; letter-spacing: -0.02em; opacity: 0;
+  color: #f4efe7; font-family: "MoR", sans-serif; font-size: 104px; line-height: 1; opacity: 0;
   text-shadow: 0 0 48px rgba(255,190,120,.34), 2px 0 0 rgba(255,50,110,.42), -2px 0 0 rgba(80,210,255,.42); }
-.scene.latin { font-family: "InstrumentSerif", serif; font-style: italic; font-size: 150px; letter-spacing: 0; }
-.scene.hook { font-family: "InstrumentSerif", serif; font-style: italic; font-size: 190px; letter-spacing: -0.01em; }
-.scene.title { font-family: "PretendardBlack", sans-serif; font-size: 96px; letter-spacing: .32em; text-transform: uppercase; }
 .w { display: inline-block; opacity: 0; }
-.w.serif { font-family: "InstrumentSerif", serif; font-style: italic; font-weight: 400; font-size: 1.22em; letter-spacing: 0; }
+.w.ko { font-family: "MoR", sans-serif; }
+.w.em { font-family: "MoB", sans-serif; }
+.w.style { font-family: "Deo", sans-serif; font-size: 1.12em; }
+.w.en { font-family: "Ita", serif; font-size: 1.5em; letter-spacing: .01em; }
+.w.hookw { font-family: "Anton", sans-serif; font-size: 1.7em; text-transform: uppercase; letter-spacing: .01em; }
+.w.brk { font-family: "Anton", sans-serif; font-size: 2.2em; text-transform: uppercase; }
+.w.title { font-family: "Ita", serif; font-size: 1.0em; letter-spacing: .32em; text-transform: uppercase; }
 .amber { color: #ffb36a; text-shadow: 0 0 60px rgba(255,160,80,.55), 2px 0 0 rgba(255,50,110,.4), -2px 0 0 rgba(80,210,255,.4); }
-.glyph { color: #ffb36a; font-family: "InstrumentSerif", serif; font-size: .4em; align-self: flex-start; margin-left: .15em; }
+.glyph { color: #ffb36a; font-family: "Ita", serif; font-size: .4em; align-self: flex-start; margin-left: .15em; }
 #meta { position: absolute; left: 40px; bottom: 28px; color: rgba(255,255,255,.35); font: 20px monospace; z-index: 6; }
 </style>
 </head>
@@ -1596,7 +1605,6 @@ const SCREENS = [
 ]
 }
 ];
-// Re-cut transitions (time, length, technique) from PLAN §7; break strobe uses the beat grid.
 const TRANSITIONS = [
   { t: 40.0,   len: 0.6, type: 'slice' },
   { t: 94.0,   len: 0.8, type: 'matte' },
@@ -1614,45 +1622,69 @@ const meta = document.getElementById('meta');
 const ease = x => 1 - Math.pow(1 - x, 3);
 const clamp = x => Math.max(0, Math.min(1, x));
 const WORD_ENTER = 0.5, SCREEN_EXIT = 0.35;
-// a screen ends at its last word (+0.25s), or when the next screen starts, whichever is first
+// a screen ends at its last word (+0.25s) or when the next screen starts, whichever is first
 const endOf = i => Math.min(SCREENS[i].e || 1e9, (i + 1 < SCREENS.length) ? SCREENS[i + 1].s : 1e9);
+const isKo = t => /[가-힣]/.test(t);
+const isEn = t => /[A-Za-z]/.test(t);
+const isChorus = s => (s >= 40 && s < 54.5) || (s >= 151 && s < 165.9);
 
-// size contrast by section: chorus larger, pre-chorus smaller, hooks largest
 function sizeFor(sc) {
   if (sc.kind === 'hook') return 1.0;
-  if ((sc.s >= 40 && sc.s < 54.5) || (sc.s >= 151 && sc.s < 165.9)) return 1.15;
+  if (isChorus(sc.s)) return 1.15;
   if ((sc.s >= 20.5 && sc.s < 29.2) || (sc.s >= 75.8 && sc.s < 83.3)) return 0.85;
   return 1.0;
 }
 
-const screens = SCREENS.map((sc, si) => {
+// assign each eojeol a role; returns class list. Max 2 font families per screen.
+function rolesFor(sc) {
+  const words = sc.words.map(w => w.t);
+  const mixed = words.some(isKo) && words.some(isEn);
+  return words.map((t, j) => {
+    if (sc.kind === 'title') return ['title'];
+    if (sc.break) return ['brk'];
+    if (isKo(t)) {
+      if (!mixed && isChorus(sc.s) && j === 0) return ['ko', 'em'];           // 모험가 Bold (강조)
+      if (!mixed && isChorus(sc.s) && j === 1) return ['ko', 'style'];        // 더하기펜 (스타일), ko-only screens
+      return ['ko'];                                                            // 모험가 Regular (기본)
+    }
+    if (isEn(t)) {
+      const k = t.replace(/[^a-z]/gi, '').toLowerCase();
+      if (!mixed && HOOK.has(k)) return ['en', 'hookw'];                        // Anton (강조), en-only screens
+      return ['en'];                                                            // Italiana (기본)
+    }
+    return ['ko'];
+  });
+}
+
+const screens = SCREENS.map((sc) => {
   const box = document.createElement('div');
   box.className = 'scene ' + sc.kind;
-  const chorus = (sc.s >= 40 && sc.s < 54.5) || (sc.s >= 151 && sc.s < 165.9);
-  box.style.fontSize = (parseFloat(getComputedStyle(document.body).fontSize) || 0) ? '' : '';
+  const roles = rolesFor(sc);
   sc.words.forEach((w, j) => {
     const span = document.createElement('span');
-    span.className = 'w';
+    span.className = 'w ' + roles[j].join(' ');
     const k = w.t.replace(/[^a-z]/gi, '').toLowerCase();
     let html = w.t;
     if (sc.kind === 'hook' && HOOK.has(k)) html = `<span class="amber">${w.t}</span>`;
-    // mixed type in chorus phrases: second eojeol in thin serif
-    if (chorus && sc.kind === 'ko' && j === 1) span.classList.add('serif');
     span.innerHTML = html;
     box.appendChild(span);
   });
-  // glyph ornament on hook screens
   if (sc.kind === 'hook') { const g = document.createElement('span'); g.className = 'glyph'; g.textContent = '✦'; box.appendChild(g); }
   box.dataset.size = sizeFor(sc);
   stage.insertBefore(box, fx);
   return { box, spans: [...box.querySelectorAll('.w')] };
 });
 
-// transition overlay: clones of the active screen, cut and moved per technique
+// family check: every screen must use at most 2 font families
+SCREENS.forEach((sc, i) => {
+  const fams = new Set();
+  rolesFor(sc).forEach(r => { if (r.includes('title')) fams.add('Ita'); else if (r.includes('brk')) fams.add('Anton'); else if (r.includes('ko')) fams.add('KO'); else if (r.includes('en') || r.includes('hookw')) fams.add(r.includes('hookw') ? 'Anton' : 'Ita'); if (r.includes('style')) fams.add('Deo'); });
+  if (fams.size > 2) console.warn('family limit exceeded at', sc.s, [...fams]);
+});
+
 function drawTransition(tr, t) {
   const p = clamp((t - tr.t) / tr.len);
   if (p <= 0 || p >= 1) return;
-  // the source is the screen that was on at the transition start, never a leftover one
   let srcIdx = -1;
   for (let i = 0; i < SCREENS.length; i++) { if (tr.t >= SCREENS[i].s && tr.t < endOf(i)) srcIdx = i; }
   if (srcIdx < 0) return;
@@ -1678,7 +1710,7 @@ function drawTransition(tr, t) {
   } else if (tr.type === 'shards') {
     const shards = [[0, 0, 50, 0, 40, 100, 0, 100], [50, 0, 100, 0, 100, 100, 60, 100]];
     shards.forEach((poly, si) => {
-      const c = mk(); c.style.clipPath = `polygon(${poly.map((v, k) => k % 2 ? v + '%' : v + '%').join(',')})`;
+      const c = mk(); c.style.clipPath = `polygon(${poly.map(v => v + '%').join(',')})`;
       const dx = (si ? 1 : -1) * ease(p) * 220, rot = (si ? 1 : -1) * ease(p) * 12;
       c.style.transform = `translate(calc(-50% + ${dx}px), -50%) rotate(${rot}deg)`;
       c.style.opacity = (1 - p * 0.6).toFixed(3);
@@ -1712,7 +1744,6 @@ function setTime(t) {
     });
   });
   TRANSITIONS.forEach(tr => drawTransition(tr, t));
-  // break strobe: flash on every beat, with a stepped 2-beat accent
   let f = 0;
   if (t >= BREAK.s && t < BREAK.e) {
     const n = Math.floor((t - BREAK.beat0) / BREAK.beatT);
