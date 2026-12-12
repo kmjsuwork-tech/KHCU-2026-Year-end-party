@@ -50,6 +50,8 @@ python3 $S names song.srt "@0:intro,1-4,5-8,9-14,15-22,@94.0:break-01,@97.6:brea
 
 ### 이어 붙이기
 
+체인 방식(앞 클립 끝 프레임 = 다음 클립 시작 프레임)으로 만든 클립은 `--fit stretch`로 구간 길이에 맞게 속도를 조절합니다. 반복하면 여정이 되감기기 때문입니다. 지침 §7-4를 참고하세요.
+
 ```bash
 python3 $S build bg_clips/ renders/bg.mp4 --duration 165.0            # 컷 전환 (--duration 필수: 곡 길이)
 python3 $S build bg_clips/ renders/bg.mp4 --duration 165.0 --xfade 0.6  # 0.6초 디졸브

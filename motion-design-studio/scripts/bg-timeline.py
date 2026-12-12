@@ -18,6 +18,9 @@ Commands
          is looped; that is seamless when the clip's first and last frames are the same image.
          A clip longer than its slot is cut. Time before the first clip is black.
          --xfade S cross-dissolves S seconds into each clip, centred on its start time.
+         --fit stretch   retime every clip to exactly fill its slot (slow-motion or speed-up with
+                         motion interpolation) instead of looping/cutting. Use this for chained clips
+                         (each clip's last frame = the next clip's first frame), so the journey never jumps.
 """
 import os, re, sys, subprocess, tempfile
 
@@ -101,6 +104,13 @@ def cmd_build(d, out, args):
         seg = os.path.join(tmp, f'{i:03d}.mp4')
         vf = f'scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},fps={fps},setsar=1,format=yuv420p'
         src = ['-f', 'lavfi', '-i', f'color=black:s={W}x{H}:r={fps}'] if f is None else ['-stream_loop', '-1', '-i', f]
+        if f is not None and opt(args, '--fit', 'loop') == 'stretch':
+            sd = float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f],
+                                      capture_output=True, text=True, check=True).stdout.strip())
+            k = dur / sd  # >1 slows the clip down, <1 speeds it up
+            src = ['-i', f]
+            vf = (f'setpts={k:.6f}*PTS,minterpolate=fps={fps}:mi_mode=mci:mc_mode=aobmc:vsbmc=1,tpad=stop_mode=clone:stop_duration=1,'
+                  + vf)
         subprocess.run(['ffmpeg', '-v', 'error', '-y', *src, '-t', f'{dur:.4f}', '-an', '-vf', vf,
                         '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '14', seg], check=True)
         segs.append((seg, a, dur))
