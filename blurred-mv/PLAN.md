@@ -1,59 +1,69 @@
 # "Blurred" 리릭비디오 기획서
 
 - 곡: Blurred (NX)
-- 길이: 3:00.8 (MP3 180.84초)
-- 가사 줄 수: 54줄 (`blurred.srt`)
-- 출력: 1920×1080 H.264 / 세로 1080×1920 (필요 시)
+- 길이: 3:00.8 (MP3 180.84초), 추정 템포 약 136 BPM
+- 가사 줄 수: 54줄 (`blurred.srt`, 줄 단위 시간)
+- 출력: 1920×1080 H.264 (세로 1080×1920은 필요 시)
 
 ## 1. 작업 흐름
 
-1. (완료) 구간 표와 Midjourney 프롬프트, 파일 이름을 정리합니다. ← 이 문서
-2. (사용자) 구간별로 Midjourney 이미지를 만들고, 같은 이미지를 시작·끝 프레임으로 한 영상을 만듭니다. 아래 이름으로 저장해 전달합니다.
-3. (Claude) 스틸 컷 시트(15~20장)로 폰트와 톤을 먼저 확인받습니다.
-4. (Claude) 모션 타이포 레이어를 투명 ProRes로 렌더링합니다.
-5. (Claude) 배경 클립을 이름순으로 이어 붙이고, 타이포 레이어와 음원을 합성합니다.
-6. (Claude) 체크리스트(LYRIC_VIDEO_GUIDE §10)로 점검합니다.
+1. (완료) 구간 표, 파일 이름, Midjourney 프롬프트 초안, 댄스 브레이크 비트 맵. ← 이 문서
+2. (사용자) Midjourney 배경을 구간별로 만듭니다. 같은 이미지를 시작·끝 프레임으로 한 영상을 만들고 아래 이름으로 저장해 전달합니다.
+3. (Claude) 스틸 컷 시트(15~20장)로 폰트, 색, 텍스처를 먼저 확인받습니다.
+4. (Claude) 모션 타이포 레이어를 투명 ProRes로 렌더링합니다. 단어 단위 타이밍이 필요합니다(§8).
+5. (Claude) 배경 클립을 이름순으로 이어 붙이고 타이포 레이어와 합성합니다.
+6. (Claude) 합성 화면을 다시 잘라 트랜지션을 만듭니다(§7, 6곳).
+7. (Claude) 음원, 그레인, 페이드를 합치고 체크리스트(LYRIC_VIDEO_GUIDE §10)로 점검합니다.
 
 ## 2. 비주얼 콘셉트
 
-- 방향: 하이패션 에디토리얼. 장면을 설명하지 않고 은유와 생략으로 암시합니다. 김, 빗물, 유리창 같은 직접적인 소재는 쓰지 않습니다.
-- 은유 사전:
-  - 거리 = 빈 공간(네거티브 스페이스)과 그 사이의 얇은 빛
-  - 가까움 = 겹치는 실루엣, 가장자리에서만 닿는 손끝
-  - 흐림 = 초점 밖의 천(실크, 오간자), 겹겹이 떨어지는 주름
-  - 간절함 = 한 줄의 앰버 빛 하나
-- 생략 원칙: 얼굴은 보이지 않습니다. 신체는 어깨·손·실루엣처럼 잘라서 보입니다. 장면의 절반 이상은 비워 둡니다. 한 프레임에 주제는 하나만 둡니다.
+- 방향: 하이패션 에디토리얼의 추상 재질 연구. 사람, 얼굴, 신체, 천, 유리, 빗물, 김 같은 구체적 오브제는 쓰지 않습니다(§7 오브제 제안 참고). 컬러, 텍스처, 빛, 움직임으로 감정을 전합니다.
+- 은유: 흐림 = 열기 어린 안개(haze)와 번지는 빛 번짐. 선명함 = 흐림 안에 열린 빛의 틈 한 줄. 거리 = 빈 공간 사이의 어두운 간격. 간절함 = 따뜻한 앰버 빛 하나.
 - 색: 블루그레이 모노톤 바탕에 따뜻한 앰버 광원 하나만 씁니다. 앰버는 훅 단어에만 씁니다(clear, close, line, morning light). 곡 전체에서 5단어 이하입니다.
-- 타이포: 한글은 Pretendard Black, 약 104px(1080p 기준). 영문 훅은 얇은 세리프 이탤릭 또는 얇은 대문자 산세리프입니다. 스틸로 3~4개 폰트를 비교한 뒤 고릅니다. 텍스트는 배경의 빈 공간에 놓입니다.
-- 움직임: 긴 ease-out, 천이 흘러내리듯 드러나고 사라지는 전환. 바운스·RGB 분리·글자 회전은 쓰지 않습니다.
+- 모티프 규칙(§5-4): 후렴의 모티프는 "흐림 속의 선명한 띠 하나(one band of clarity in the fog)"입니다. chorus1은 띠 1개, chorus2는 띠가 여러 개로 넓어집니다. 마지막은 띠가 화면 전체로 열립니다.
+- 타이포: 한글은 Pretendard Black, 약 104px(1080p 기준). 영문 훅은 얇은 세리프 이탤릭 또는 얇은 대문자 산세리프입니다. 한 장면에 굵은 산세리프와 얇은 세리프를 섞는 것을 검토합니다. 스틸로 3~4개 폰트를 비교한 뒤 고릅니다.
+- 움직임: 긴 ease-out, 번지며 등장하고 번지며 퇴장. 바운스, RGB 분리, 글자 회전은 기본 금지입니다. 댄스 브레이크에서만 예외적으로 스트로브 컷과 스텝 프레임을 씁니다.
 
 ## 3. 구간 표
 
-SRT 줄 번호는 `blurred.srt` 기준입니다. 구간 이름은 가사 구성에서 추정한 것이므로 조정할 수 있습니다.
+SRT 줄 번호는 `blurred.srt` 기준입니다. 구간 이름은 제공하신 가사의 4줄 묶음(빈 줄 기준)을 따랐습니다. 다른 안은 §9에 있습니다.
 
 | 구간 | SRT 줄 | 시간 | 처리 |
 |---|---|---|---|
-| intro | (가사 없음) | 0:00.0–0:13.4 | 바람에 흔들리는 실크 한 장. 제목 "Blurred"가 초점을 맞춤 |
-| verse1 | 1–4 | 0:13.4–0:20.8 | 흐린 천 뒤의 가사, 천천히 밀어 넣기(push-in) |
-| pre1 | 5–8 | 0:20.8–0:29.0 | 공간이 좁아짐. 후렴 직전 0.3–0.5초 정지 |
-| verse2 | 9–12 | 0:29.1–0:36.3 | verse1과 같은 톤, 다른 구도 |
-| hook1 | 13–14 | 0:36.3–0:39.9 | "Don't let this moment die" 등장 |
-| chorus1 | 15–22 | 0:40.0–0:54.4 | **모티프 기준 장면**: 어두운 천을 가르는 빛 한 줄. 1회 |
-| verse3 | 23–26 | 1:08.8–1:15.9 | 새 장면. 실루엣 두 개와 그 사이의 빈 띠 |
-| pre2 | 27–30 | 1:15.9–1:23.2 | 천이 천천히 닫히며 색이 빠짐 |
-| verse4 | 31–34 | 1:23.2–1:30.4 | 흐림 → 초점(주름 한 줄이 선명해짐) |
-| hook2 | 35–36 | 1:30.4–1:34.0 | "Don't let this moment die". 손끝이 천 너머에서 닿을 듯 |
-| interlude2 | (가사 없음) | 1:34.0–2:03.4 | 가사가 없는 29초. 전용 클립, 정물처럼 거의 비움. **확인 필요** (아래 6번) |
-| bridge | 37–40 | 2:03.4–2:18.1 | 거의 정지. 빛 한 줄이 어둠으로 녹아듦 |
-| pre3 | 41–46 | 2:18.7–2:31.4 | "아침이 오면", "Stay until the morning light". 어두운 건축 틈으로 빛이 들어옴 |
-| chorus2 | 47–54 | 2:31.5–2:45.9 | **모티프 변주**: 빛의 줄이 여러 개로 늘고, 앰버가 천 아래로 번짐 |
-| outro | (가사 없음) | 2:45.9–3:00.8 | 천이 완전히 걷히고 따뜻한 빛으로 채워진 뒤 페이드아웃 |
+| intro | (가사 없음) | 0:00.0–0:13.4 | 열기 어린 빛 번짐이 천천히 숨 쉼. 제목 "Blurred"가 초점을 맞춤 |
+| verse1 | 1–4 | 0:13.4–0:20.8 | 번지는 빛 후광이 천천히 떠다니다 하나의 가장자리로 모임 |
+| pre1 | 5–8 | 0:20.8–0:29.0 | 열기 어린 흐림이 짙어지고, 재질이 숨 쉬듯 초점을 드나듦. 후렴 직전 0.3–0.5초 정지 |
+| verse2 | 9–12 | 0:29.1–0:36.3 | 층이 쌓인 빛의 굴절, 느리게 흐르는 대각선 광택 |
+| hook1 | 13–14 | 0:36.3–0:39.9 | "Don't let this moment die". 흐림 속에서 빛의 틈이 열림 |
+| chorus1 | 15–22 | 0:40.0–0:54.4 | **모티프 기준**: 흐림 속 선명한 띠 1개 |
+| verse3 | 23–26 | 1:08.8–1:15.9 | 두 개의 빛 덩어리가 천천히 가까워짐. 그 사이 어두운 간격이 좁아짐 |
+| pre2 | 27–30 | 1:15.9–1:23.2 | 색이 블루그레이에서 재빛으로 빠짐. 앰버 반짝임 하나 |
+| verse4 | 31–34 | 1:23.2–1:30.4 | 흐림이 한 가닥의 미세한 텍스처 선으로 초점을 맞춤 |
+| hook2 | 35–36 | 1:30.4–1:34.0 | "Don't let this moment die". 두 빛 덩어리가 거의 맞닿음 |
+| **break** | (가사 없음) | 1:34.0–2:03.35 | **댄스 브레이크**(§5-5). 8개 클립, 비트에 맞춰 컷. 아래 "브레이크 클립" 참고 |
+| bridge | 37–40 | 2:03.35–2:18.1 | 거의 정지. 빛 한 줄이 어둠으로 녹아듦 |
+| pre3 | 41–46 | 2:18.65–2:31.4 | "아침이 오면", "Stay until the morning light". 차가운 재빛이 아이보리로 바뀜 |
+| chorus2 | 47–54 | 2:31.45–2:45.85 | 선명한 띠가 여러 개로 늘고, 뒤에서 앰버가 번짐 |
+| outro | (가사 없음) | 2:45.9–3:00.8 | 흐림이 완전히 걷히고 열린 따뜻한 앰버 면으로 페이드아웃 |
 
-후렴 변주 규칙(LYRIC_VIDEO_GUIDE §5-4): 같은 모티프(빛의 한 줄이 어둠을 가른다)를 유지하고 한두 가지만 바꿉니다. chorus1은 빛 한 줄, chorus2는 여러 줄과 앰버 번짐입니다. 마지막은 outro에서 천이 걷히며 장면이 열리는 것으로 마무리합니다.
+### 브레이크 클립 (비트 맵 기준, 8개)
+
+비트는 librosa로 추정했습니다(템포 약 136 BPM). 진입은 8비트 간격입니다. 구간은 build(01–03), drop(04–06), release(07–08)입니다. 드롭 위치는 음량 변화(108.6초 부근)로 추정했으니 귀로 확인이 필요합니다.
+
+| 파일 | 시간 | 길이 | 역할 |
+|---|---|---|---|
+| BG_01m34s000-01m37s830_break-01.mp4 | 1:34.00–1:37.83 | 3.8s | build |
+| BG_01m37s830-01m41s420_break-02.mp4 | 1:37.83–1:41.42 | 3.6s | build |
+| BG_01m41s420-01m45s020_break-03.mp4 | 1:41.42–1:45.02 | 3.6s | build |
+| BG_01m45s020-01m48s620_break-04.mp4 | 1:45.02–1:48.62 | 3.6s | drop |
+| BG_01m48s620-01m52s220_break-05.mp4 | 1:48.62–1:52.22 | 3.6s | drop |
+| BG_01m52s220-01m55s820_break-06.mp4 | 1:52.22–1:55.82 | 3.6s | drop |
+| BG_01m55s820-01m59s420_break-07.mp4 | 1:55.82–1:59.42 | 3.6s | release |
+| BG_01m59s420-02m03s350_break-08.mp4 | 1:59.42–2:03.35 | 3.9s | release |
 
 ## 4. 파일 이름
 
-이름 형식은 `BG_<시작>-<끝>_<구간>.mp4`입니다. 시작은 구간 첫 줄의 시작 시간, 끝은 마지막 줄의 끝 시간입니다. `bg-timeline.py names`로 뽑은 결과입니다.
+이름 형식은 `BG_<시작>-<끝>_<구간>.mp4`입니다. 시작은 구간 첫 줄의 시작 시간, 끝은 마지막 줄의 끝 시간입니다. 브레이크 클립은 비트 기준으로 잘랐습니다.
 
 ```
 BG_00m00s000-00m13s400_intro.mp4
@@ -66,44 +76,92 @@ BG_01m08s750-01m15s900_verse3.mp4
 BG_01m15s950-01m23s150_pre2.mp4
 BG_01m23s200-01m30s350_verse4.mp4
 BG_01m30s400-01m34s000_hook2.mp4
-BG_01m34s000-02m03s350_interlude2.mp4
+BG_01m34s000-01m37s830_break-01.mp4
+BG_01m37s830-01m41s420_break-02.mp4
+BG_01m41s420-01m45s020_break-03.mp4
+BG_01m45s020-01m48s620_break-04.mp4
+BG_01m48s620-01m52s220_break-05.mp4
+BG_01m52s220-01m55s820_break-06.mp4
+BG_01m55s820-01m59s420_break-07.mp4
+BG_01m59s420-02m03s350_break-08.mp4
 BG_02m03s350-02m18s100_bridge.mp4
 BG_02m18s650-02m31s400_pre3.mp4
 BG_02m31s450-02m45s850_chorus2.mp4
 BG_02m45s900-03m00s840_outro.mp4
 ```
 
-참고: `verse2`(0:29.1)와 `hook1`(0:36.3)처럼 구간 사이에 빈틈이 있으면, 앞 영상이 다음 영상 시작까지 채웁니다. 그래서 파일 이름의 끝 시간과 실제 재생 구간이 조금 다를 수 있습니다.
+참고: 구간 사이에 빈틈이 있으면 앞 클립이 다음 클립 시작까지 채웁니다. 인트로와 아웃트로 이름은 제가 정한 것이고, 나머지 이름은 `bg-timeline.py`로 SRT 기준 자동 생성한 값입니다. `break-NN` 이름은 `bg-timeline.py`가 아니라 위 비트 맵으로 직접 정한 값입니다.
 
 ## 5. Midjourney 프롬프트
 
-공통 조건: `--ar 16:9`, 얼굴 없음, 글자 없음. 가운데 또는 왼쪽은 가사가 올라갈 수 있도록 비웁니다.
+공통 조건: `--ar 16:9`, 사람·얼굴·신체 없음, 오브제 없음, 글자 없음. 왼쪽 또는 가운데는 가사가 올라갈 수 있도록 비웁니다.
 
-공통 머리말: `high-fashion editorial still, minimal sculptural composition, generous negative space, cool blue-grey monochrome with one warm amber light source, soft diffused studio light, shallow depth of field, muted film grain`
+공통 머리말: `high-fashion editorial abstract material study, cool blue-grey monochrome field, one warm amber bloom, soft diffused light, shallow depth of field, muted film grain, no people, no objects, no text`
 
 | 구간 | 프롬프트 (머리말 뒤에 붙임) |
 |---|---|
-| intro | `a single sheer silk drape lifting in still air, a sliver of amber light at the frame edge, nearly empty` |
-| verse1 | `a shoulder cropped out of frame, a long organza sleeve drifting, two shapes divided by a vertical column of light` |
-| pre1 | `two figures suggested only by shadow on a pale wall, a thin line of light between them narrowing` |
-| verse2 | `a tight crop of a hand hovering over a silk surface, fabric in slow folds, almost nothing else` |
-| hook1 | `a single gesture: fingertips drawing one thin line through a veil of light, amber revealed underneath` |
-| chorus1 | `architectural negative space, one sharp diagonal of light cutting through a dark translucent veil, blurred figures behind` |
-| verse3 | `two silhouettes in deep blue, partly overlapping, distance expressed by an empty band of darkness` |
-| pre2 | `a pale veil slowly closing across the frame, colour draining to blue-grey, a faint amber glint` |
-| verse4 | `blur resolving into focus on one fold of silk, a sharp edge against soft out-of-focus background` |
-| hook2 | `two hands almost touching across a sheer curtain, warm light between them, minimal` |
-| interlude2 | `a still sculptural object, a single suspended point of light, extremely slow push-in, empty frame` |
-| bridge | `abstract high-key to low-key transition, one bright line dissolving into darkness, no figures` |
-| pre3 | `first pale light entering through a slit in dark architecture, long shadows, cool grey turning ivory` |
-| chorus2 | `several diagonal light lines crossing a dark veil, amber bleeding softly beneath layered silk, more light than before` |
-| outro | `the veil lifted entirely, warm amber light filling an open clean composition, slow fade` |
+| intro | `slow-breathing haze of pale light, edges smearing and resolving, one thin amber seam at the frame edge` |
+| verse1 | `soft halo bloom drifting across a dark blue-grey field, light smearing then settling into one soft edge` |
+| pre1 | `humid haze thickening over a cold surface, texture breathing in and out of focus, amber glow dimming` |
+| verse2 | `light refracted in layers, a faint diagonal sheen moving slowly through soft blur` |
+| hook1 | `a sharp slit of clarity opening inside the blur, warm amber leaking through a hairline` |
+| chorus1 | `one horizontal band of clarity inside the fog, sharp against a dark soft field, centre left open` |
+| verse3 | `two soft light sources drifting toward each other, a dark gap between them narrowing, all blur` |
+| pre2 | `colour draining from blue-grey to ash, a soft haze closing over the frame, one amber glint` |
+| verse4 | `blur resolving to focus on one fine texture line, shallow depth, edges crisp` |
+| hook2 | `two warm light blooms almost touching across a dark haze, gentle, nothing else` |
+| break-01 | `fine light lines appearing one by one across a dark cold field, rhythmic, amber pulse at the end` |
+| break-02 | `soft haze slicing into horizontal bands, each band shifting slightly` |
+| break-03 | `high-contrast pale grain pulsing, shadows widening, rhythmic flicker` |
+| break-04 | `sudden amber bloom spreading across the full frame, bright, drop energy` |
+| break-05 | `amber and blue split into vertical stripes, rapid mirror shift` |
+| break-06 | `strobe-like flash of pale light over dark texture, quick decay` |
+| break-07 | `light halos smearing and dissolving into deep blue` |
+| break-08 | `a single sharp line of light held still, then dark` |
+| bridge | `almost still, a faint light slowly dimming to one point on a deep blue field` |
+| pre3 | `first pale light seeping into a cold field, cool grey turning ivory, texture slowly clarifying` |
+| chorus2 | `several sharp bands of clarity across the haze, warm amber spreading behind them, more light than chorus one` |
+| outro | `the haze fully lifted, an open warm amber field, slow fade to darkness` |
 
-영상 지시(Loop): 카메라는 고정하거나 아주 느린 전진만 씁니다. 천은 바람 없이 천천히 움직입니다. 등장·컷·글자 없이 지시합니다. 시작 프레임과 끝 프레임에 같은 이미지를 넣습니다.
+영상 지시(Loop): 카메라는 고정하거나 아주 느린 전진만 씁니다. 움직임은 빛과 재질에서만 나옵니다. 시작 프레임과 끝 프레임에 같은 이미지를 넣습니다. 브레이크 클립은 Loop 없이 짧게 생성해도 됩니다.
 
 ## 6. 확인이 필요한 항목
 
-1. **1:34.0–2:03.4 구간 (가사 없음, 29초)**: 제공한 가사에는 후렴이 두 번만 있습니다. 이 구간이 간주라면 그대로 둡니다. 후렴이 더 있다면 가사 줄을 SRT에 추가하고 `bg-timeline.py names`를 다시 돌립니다. 지금은 `interlude2` 클립을 따로 둬서 hook2 클립이 29초 동안 반복되지 않게 했습니다.
-2. **0:54.4–1:08.8 간주 (가사 없음, 14초)**: 지금은 chorus1 클립이 이어서 채웁니다. 전용 클립이 필요하면 `BG_00m54s400-01m08s750_interlude1.mp4`를 추가합니다.
-3. **구간 이름**: 제공한 가사의 4줄 묶음(빈 줄 기준)을 따라 나눴습니다. 5–8줄을 pre1로 본 것은 추정입니다. 5–8줄을 1절에 붙이는 안(1–8 한 절, 9–14 프리)도 가능합니다. 파일 이름 라벨만 바뀌고 시간 경계는 같습니다.
-4. **프리코러스 모티프**: pre1과 pre2는 같은 모티프(천이 닫히며 빛 한 줄이 남음)를 공유할 수 있습니다. 같은 가사 구조(11↔33, 13↔35)를 기준으로 하면 자연스럽습니다.
+1. **구간 이름**: 4줄 묶음 기준을 따랐습니다. 1–8을 한 절로 보는 안은 §9를 참고하세요.
+2. **브레이크 비트와 드롭**: 비트는 자동 추정입니다. 귀로 확인해 주세요. 드롭 위치가 다르면 break-04 경계를 옮깁니다.
+3. **0:54–1:08 간주**: 가사가 없고 전용 클립이 없습니다. 지금은 chorus1 클립이 14초 동안 채웁니다. 전용 클립이 필요하면 알려 주세요.
+
+## 7. 트랜지션 목록 (합성 화면 재분할, §5-6)
+
+배경과 타이포를 합친 뒤 아래 지점에서 다시 잘라 한 몸으로 넘깁니다.
+
+| 시간 | 길이 | 기법 | 이유 |
+|---|---|---|---|
+| 0:40.0 | 0.6s | slice shift (수평 띠가 밀림) | chorus1 진입. 모티프 "띠 1개"를 처음 드러냄 |
+| 1:34.0 | 0.8s | letter matte (글자 조각이 화면을 덮음) | 브레이크 진입. 제목과 훅 단어 조각 |
+| 1:48.6 | 0.5s | grid flip (격자 뒤집기) | drop 지점(추정). 귀로 확인 필요 |
+| 1:55.8 | 0.7s | zoom-through (줌 통과) | release 진입 |
+| 2:31.45 | 1.0s | shards (조각 분해) | final chorus 진입. 띠가 여러 개로 늘어남 |
+| 2:45.9 | 1.5s | slow dissolve (느린 디졸브) | outro. 흐림이 걷힘 |
+
+### 오브제 제안 (승인 전에는 쓰지 않습니다)
+
+하이패션 원칙에 따라 오브제는 최대 1~3곳으로 제한합니다. 아래는 제안입니다.
+- 인트로: 바람에 흔들리는 실크 천 한 장(1곳). 승인이 필요합니다.
+
+그 밖의 장면에는 오브제를 쓰지 않습니다.
+
+## 8. 타이포 페이싱 (§4-4)
+
+- 기본: 한 장면은 1~2어절, 3어절 이상은 쓰지 않습니다. 단어는 박자에 맞춰 하나씩 나타납니다.
+- 한 줄 전체를 한 장면에 넣는 것은 bridge, outro, 또는 훅처럼 한 문장으로 읽혀야 할 때만 씁니다. 그때도 단어를 하나씩 쌓습니다.
+- 완급은 크기보다 밀도와 속도 대비로 만듭니다. 글자가 크지 않아도 됩니다.
+- **필요한 것: 단어 단위 타이밍.** 현재 SRT는 줄 단위라 단어별 등장 시간을 알 수 없습니다. 음원 기준 강제 정렬(forced alignment) 또는 사용자 제공 단어 타이밍이 필요합니다.
+- 글로우와 미세한 색수차, 글리프 장식(예: O 안의 별)은 레퍼런스 확인 후 적용합니다. 레퍼런스는 Motion Design 세션 브랜치의 `references/type-*.jpg`입니다.
+
+## 9. 열린 결정
+
+1. 구간 이름: 4줄 묶음 기준(현재) 또는 1–8 한 절 / 9–14 프리 기준.
+2. 브레이크 해석과 비트 맵 확인(§6-2).
+3. 오브제 제안(인트로 실크 천 1곳)의 승인 여부.
+4. 단어 단위 타이밍 확보 방법.
