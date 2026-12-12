@@ -116,7 +116,7 @@ const screens = SCREENS.map((sc) => {
 });
 
 // family check: every screen must use at most 2 font families
-// family check: every screen must use at most 2 font families (base and emphasis always differ)
+// family check: every screen must use at most 2 font families (base/emphasis need not be different families)
 // fit: any screen wider than the safe width (1680px) is scaled down to fit
 screens.forEach(({ box }) => {
   const w = box.offsetWidth, base = parseFloat(box.dataset.size || 1);
