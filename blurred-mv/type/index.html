@@ -5,11 +5,10 @@
 <title>Blurred — type layer prototype</title>
 <style>
 /* Chosen type system (max 2 families per screen):
-   KO base/emph: 학교안심 모험가 R / B · KO style: 학교안심 더하기펜
+   KO base/emph: 학교안심 모험가 R / B
    EN base: Italiana · EN emph: Anton */
 @font-face { font-family: "MoR"; src: url("fonts/chosen/HakgyoansimMoheomgaR.ttf") format("truetype"); font-display: block; }
 @font-face { font-family: "MoB"; src: url("fonts/chosen/HakgyoansimMoheomgaB.ttf") format("truetype"); font-display: block; }
-@font-face { font-family: "Deo"; src: url("fonts/chosen/HakgyoansimDeohagipenTTF.ttf") format("truetype"); font-display: block; }
 @font-face { font-family: "Ita"; src: url("fonts/chosen/Italiana-Regular.ttf") format("truetype"); font-display: block; }
 @font-face { font-family: "Anton"; src: url("fonts/chosen/Anton-Regular.ttf") format("truetype"); font-display: block; }
 html, body { margin: 0; background: #000; }
@@ -27,7 +26,7 @@ html, body { margin: 0; background: #000; }
   text-shadow: 0 0 48px rgba(255,190,120,.34), 2px 0 0 rgba(255,50,110,.42), -2px 0 0 rgba(80,210,255,.42); }
 .w { display: inline-block; opacity: 0; }
 .w.ko { font-family: "MoR", sans-serif; }
-.w.em { font-family: "Deo", sans-serif; font-size: 1.1em; }
+.w.em { font-family: "MoB", sans-serif; }
 .w.en { font-family: "Ita", serif; font-size: 1.5em; letter-spacing: .01em; text-transform: uppercase; }
 .w.hookw { font-family: "Anton", sans-serif; font-size: 1.7em; text-transform: uppercase; letter-spacing: .01em; }
 .w.brk { font-family: "Anton", sans-serif; font-size: 2.2em; text-transform: uppercase; }
@@ -1600,7 +1599,7 @@ function rolesFor(sc) {
     if (sc.kind === 'title') return ['title'];
     if (sc.break) return ['brk'];
     if (isKo(t)) {
-      if (!mixed && isChorus(sc.s)) return ['ko', 'em'];                       // 더하기펜 only: whole Korean chorus screen
+      if (!mixed && isChorus(sc.s)) return ['ko', 'em'];                       // 모험가 B for the whole Korean chorus screen
       return ['ko'];                                                            // 모험가 Regular (기본)
     }
     if (isEn(t)) {
@@ -1638,7 +1637,7 @@ screens.forEach(({ box }) => {
   const w = box.offsetWidth, base = parseFloat(box.dataset.size || 1);
   if (w * base > 1680) box.dataset.size = (1680 / w).toFixed(3);
 });
-const famOf = r => r.includes('title') ? 'Ita' : r.includes('brk') ? 'Anton' : r.includes('em') ? 'Deo' : r.includes('hookw') ? 'Anton' : r.includes('ko') ? 'MoR' : 'Ita';
+const famOf = r => r.includes('title') ? 'Ita' : r.includes('brk') ? 'Anton' : r.includes('em') ? 'MoR' : r.includes('hookw') ? 'Anton' : r.includes('ko') ? 'MoR' : 'Ita';
 SCREENS.forEach((sc, i) => {
   const fams = new Set(rolesFor(sc).map(famOf));
   if (fams.size > 2) console.warn('family limit exceeded at', sc.s, [...fams]);
