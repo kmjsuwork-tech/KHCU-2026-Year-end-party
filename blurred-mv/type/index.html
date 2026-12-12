@@ -385,7 +385,7 @@ const SCREENS = [
 },
 {
 "s": 38.0,
-"e": 39.17,
+"e": 39.97,
 "kind": "latin",
 "words": [
 {
@@ -399,14 +399,7 @@ const SCREENS = [
 {
 "t": "this",
 "s": 38.68
-}
-]
 },
-{
-"s": 38.92,
-"e": 39.97,
-"kind": "latin",
-"words": [
 {
 "t": "moment",
 "s": 38.92
@@ -581,7 +574,7 @@ const SCREENS = [
 },
 {
 "s": 52.34,
-"e": 53.53,
+"e": 54.59,
 "kind": "hook",
 "words": [
 {
@@ -595,14 +588,7 @@ const SCREENS = [
 {
 "t": "but",
 "s": 53.04
-}
-]
 },
-{
-"s": 53.28,
-"e": 54.59,
-"kind": "latin",
-"words": [
 {
 "t": "you",
 "s": 53.28
@@ -807,7 +793,7 @@ const SCREENS = [
 },
 {
 "s": 78.94,
-"e": 80.57,
+"e": 81.15,
 "kind": "latin",
 "words": [
 {
@@ -821,14 +807,7 @@ const SCREENS = [
 {
 "t": "no",
 "s": 80.06
-}
-]
 },
-{
-"s": 80.32,
-"e": 81.15,
-"kind": "latin",
-"words": [
 {
 "t": "disguise",
 "s": 80.32
@@ -1003,7 +982,7 @@ const SCREENS = [
 },
 {
 "s": 92.02,
-"e": 93.17,
+"e": 94.57,
 "kind": "latin",
 "words": [
 {
@@ -1017,14 +996,7 @@ const SCREENS = [
 {
 "t": "this",
 "s": 92.64
-}
-]
 },
-{
-"s": 92.92,
-"e": 94.57,
-"kind": "latin",
-"words": [
 {
 "t": "moment",
 "s": 92.92
@@ -1356,8 +1328,8 @@ const SCREENS = [
 },
 {
 "s": 149.42,
-"e": 150.77,
-"kind": "latin",
+"e": 151.49,
+"kind": "hook",
 "words": [
 {
 "t": "Stay",
@@ -1370,14 +1342,7 @@ const SCREENS = [
 {
 "t": "the",
 "s": 150.14
-}
-]
 },
-{
-"s": 150.52,
-"e": 151.49,
-"kind": "hook",
-"words": [
 {
 "t": "morning",
 "s": 150.52
@@ -1571,7 +1536,7 @@ const SCREENS = [
 },
 {
 "s": 163.86,
-"e": 165.07,
+"e": 165.99,
 "kind": "hook",
 "words": [
 {
@@ -1585,14 +1550,7 @@ const SCREENS = [
 {
 "t": "but",
 "s": 164.58
-}
-]
 },
-{
-"s": 164.82,
-"e": 165.99,
-"kind": "latin",
-"words": [
 {
 "t": "you",
 "s": 164.82
@@ -1675,6 +1633,11 @@ const screens = SCREENS.map((sc) => {
 
 // family check: every screen must use at most 2 font families
 // family check: every screen must use at most 2 font families (base and emphasis always differ)
+// fit: any screen wider than the safe width (1680px) is scaled down to fit
+screens.forEach(({ box }) => {
+  const w = box.offsetWidth, base = parseFloat(box.dataset.size || 1);
+  if (w * base > 1680) box.dataset.size = (1680 / w).toFixed(3);
+});
 const famOf = r => r.includes('title') ? 'Ita' : r.includes('brk') ? 'Anton' : r.includes('em') ? 'Deo' : r.includes('hookw') ? 'Anton' : r.includes('ko') ? 'MoR' : 'Ita';
 SCREENS.forEach((sc, i) => {
   const fams = new Set(rolesFor(sc).map(famOf));

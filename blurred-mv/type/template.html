@@ -118,6 +118,11 @@ const screens = SCREENS.map((sc) => {
 
 // family check: every screen must use at most 2 font families
 // family check: every screen must use at most 2 font families (base and emphasis always differ)
+// fit: any screen wider than the safe width (1680px) is scaled down to fit
+screens.forEach(({ box }) => {
+  const w = box.offsetWidth, base = parseFloat(box.dataset.size || 1);
+  if (w * base > 1680) box.dataset.size = (1680 / w).toFixed(3);
+});
 const famOf = r => r.includes('title') ? 'Ita' : r.includes('brk') ? 'Anton' : r.includes('em') ? 'Deo' : r.includes('hookw') ? 'Anton' : r.includes('ko') ? 'MoR' : 'Ita';
 SCREENS.forEach((sc, i) => {
   const fams = new Set(rolesFor(sc).map(famOf));

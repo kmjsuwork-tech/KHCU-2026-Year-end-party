@@ -11,8 +11,12 @@ while i < len(rows):
     line = rows[i]['line']; line_rows = []
     while i < len(rows) and rows[i]['line'] == line:
         line_rows.append(rows[i]); i += 1
-    for k in range(0, len(line_rows), MAX_PER_SCREEN):
-        chunk = line_rows[k:k+MAX_PER_SCREEN]
+    # an all-English line of up to 5 eojeol stays on one screen ("Nothing's clear but you tonight");
+    # each eojeol still pops on its own start
+    all_latin = all(re.search(r"[A-Za-z]", r['word']) for r in line_rows)
+    step = 5 if (all_latin and len(line_rows) <= 5) else MAX_PER_SCREEN
+    for k in range(0, len(line_rows), step):
+        chunk = line_rows[k:k+step]
         words = [{"t": c['word'], "s": round(float(c['start']), 2)} for c in chunk]
         keys = [re.sub(r"[^a-z]", "", c['word'].lower()) for c in chunk]
         latin = any(re.search(r"[A-Za-z]", c['word']) for c in chunk)
