@@ -1773,6 +1773,9 @@ const SCREENS = [
 "anchor": "left"
 }
 ];
+// ?reels=1 renders the same type for a 1080x1920 vertical frame: lyric type is smaller and sits in the lower-middle
+const REELS = new URLSearchParams(location.search).get('reels') === '1';
+const W = REELS ? 1080 : 1920, H = REELS ? 1920 : 1080;
 const TRANSITIONS = [
   { t: 40.0,   len: 0.6, type: 'slice' },
   { t: 94.0,   len: 0.8, type: 'matte' },
@@ -1784,6 +1787,11 @@ const TRANSITIONS = [
 const BREAK = { s: 94.0, e: 123.35, beatT: 0.4412, beat0: 94.25 };
 const HOOK = new Set(["clear", "close", "line", "morning", "light"]);
 const stage = document.getElementById('stage');
+if (REELS) {
+  stage.style.width = W + 'px'; stage.style.height = H + 'px';
+  document.head.insertAdjacentHTML('beforeend', '<style>.scene { font-size: 62px !important; } .scene.title { left: 50%; }</style>');
+  document.body.style.width = W + 'px'; document.body.style.height = H + 'px';
+}
 const fx = document.getElementById('fx');
 const flash = document.getElementById('flash');
 const meta = document.getElementById('meta');
@@ -1855,24 +1863,25 @@ document.fonts.ready.then(() => {
 // fit: any screen wider than the safe width (1680px) is scaled down to fit
 screens.forEach(({ box }) => {
   const w = box.offsetWidth, base = parseFloat(box.dataset.size || 1);
-  if (w * base > 1680) box.dataset.size = (1680 / w).toFixed(3);
+  if (w * base > W * 0.875) box.dataset.size = (W * 0.875 / w).toFixed(3);
 });
 // placement: text stays inside the safe area (x 6–94%, y 8–92%).
 // If the preferred side cannot hold the line, the line moves down to the bottom band instead of being clipped.
-const SAFE = { x0: 0.06 * 1920, x1: 0.94 * 1920, y0: 0.08 * 1080, y1: 0.92 * 1080 };
+const SAFE = { x0: 0.06 * W, x1: 0.94 * W, y0: 0.08 * H, y1: 0.92 * H };
 screens.forEach(({ box }, i) => {
   const sc = SCREENS[i]; if (!sc.pos) return;
+  if (REELS) { box.style.left = '50%'; box.style.top = '62%'; return; }
   const size = parseFloat(box.dataset.size || 1);
   const w = box.offsetWidth * size, h = box.offsetHeight * size;
-  let x = sc.pos[0] / 100 * 1920, y = sc.pos[1] / 100 * 1080;
+  let x = sc.pos[0] / 100 * W, y = sc.pos[1] / 100 * H;
   if (sc.anchor === 'left') {
     // left-anchored: slide right only as far as needed to stay in the safe area, never drop down
     if (x - w / 2 < SAFE.x0) x = SAFE.x0 + w / 2;
-  } else if (x - w / 2 < SAFE.x0 || x + w / 2 > SAFE.x1) { x = 960; y = 0.84 * 1080; }
+  } else if (x - w / 2 < SAFE.x0 || x + w / 2 > SAFE.x1) { x = W / 2; y = 0.84 * H; }
   if (y + h / 2 > SAFE.y1) y = SAFE.y1 - h / 2;
   if (y - h / 2 < SAFE.y0) y = SAFE.y0 + h / 2;
-  box.style.left = (x / 1920 * 100) + '%';
-  box.style.top = (y / 1080 * 100) + '%';
+  box.style.left = (x / W * 100) + '%';
+  box.style.top = (y / H * 100) + '%';
 });
 });
 SCREENS.forEach((sc, i) => {
@@ -1941,7 +1950,7 @@ function setTime(t) {
       span.style.transform = `translateY(${((1 - ease(pin)) * 14).toFixed(2)}px)`;
     });
   });
-  TRANSITIONS.forEach(tr => drawTransition(tr, t));
+  if (!REELS) TRANSITIONS.forEach(tr => drawTransition(tr, t));  // the picture transitions are in the video
   let f = 0;
   if (t >= BREAK.s && t < BREAK.e) {
     const n = Math.floor((t - BREAK.beat0) / BREAK.beatT);
