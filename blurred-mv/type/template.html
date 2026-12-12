@@ -27,8 +27,7 @@ html, body { margin: 0; background: #000; }
   text-shadow: 0 0 48px rgba(255,190,120,.34), 2px 0 0 rgba(255,50,110,.42), -2px 0 0 rgba(80,210,255,.42); }
 .w { display: inline-block; opacity: 0; }
 .w.ko { font-family: "MoR", sans-serif; }
-.w.em { font-family: "MoB", sans-serif; }
-.w.style { font-family: "Deo", sans-serif; font-size: 1.12em; }
+.w.em { font-family: "Deo", sans-serif; font-size: 1.1em; }
 .w.en { font-family: "Ita", serif; font-size: 1.5em; letter-spacing: .01em; text-transform: uppercase; }
 .w.hookw { font-family: "Anton", sans-serif; font-size: 1.7em; text-transform: uppercase; letter-spacing: .01em; }
 .w.brk { font-family: "Anton", sans-serif; font-size: 2.2em; text-transform: uppercase; }
@@ -86,8 +85,7 @@ function rolesFor(sc) {
     if (sc.kind === 'title') return ['title'];
     if (sc.break) return ['brk'];
     if (isKo(t)) {
-      if (!mixed && isChorus(sc.s) && j === 0) return ['ko', 'em'];           // 모험가 Bold (강조)
-      if (!mixed && isChorus(sc.s) && j === 1) return ['ko', 'style'];        // 더하기펜 (스타일), ko-only screens
+      if (!mixed && isChorus(sc.s) && j === 0) return ['ko', 'em'];           // 더하기펜 (강조)
       return ['ko'];                                                            // 모험가 Regular (기본)
     }
     if (isEn(t)) {
@@ -119,9 +117,10 @@ const screens = SCREENS.map((sc) => {
 });
 
 // family check: every screen must use at most 2 font families
+// family check: every screen must use at most 2 font families (base and emphasis always differ)
+const famOf = r => r.includes('title') ? 'Ita' : r.includes('brk') ? 'Anton' : r.includes('em') ? 'Deo' : r.includes('hookw') ? 'Anton' : r.includes('ko') ? 'MoR' : 'Ita';
 SCREENS.forEach((sc, i) => {
-  const fams = new Set();
-  rolesFor(sc).forEach(r => { if (r.includes('title')) fams.add('Ita'); else if (r.includes('brk')) fams.add('Anton'); else if (r.includes('ko')) fams.add('KO'); else if (r.includes('en') || r.includes('hookw')) fams.add(r.includes('hookw') ? 'Anton' : 'Ita'); if (r.includes('style')) fams.add('Deo'); });
+  const fams = new Set(rolesFor(sc).map(famOf));
   if (fams.size > 2) console.warn('family limit exceeded at', sc.s, [...fams]);
 });
 
