@@ -22,10 +22,14 @@ html, body { margin: 0; background: #000; }
 .bar { position: absolute; left: 0; right: 0; height: 120px; background: #000; z-index: 5; }
 .bar.top { top: 0; } .bar.bot { bottom: 0; }
 .scene.title { left: 26%; }
-.scene { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); white-space: nowrap; display: flex; gap: .3em; align-items: baseline;
+.scene { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); white-space: nowrap; display: flex; flex-direction: column; align-items: center; gap: .16em; isolation: isolate;
   color: #f4efe7; font-family: "MoR", sans-serif; font-size: 104px; line-height: 1; opacity: 0;
   text-shadow: 0 0 48px rgba(255,190,120,.34), 2px 0 0 rgba(255,50,110,.42), -2px 0 0 rgba(80,210,255,.42); }
 .w { display: inline-block; opacity: 0; }
+.row { display: flex; gap: .3em; align-items: baseline; justify-content: center; }
+/* soft dark scrim behind each screen so text reads over bright footage */
+.scene::before { content: ""; position: absolute; left: -140px; right: -140px; top: -90px; bottom: -90px; z-index: -1; pointer-events: none;
+  background: radial-gradient(ellipse at center, rgba(8,10,14,.55) 0%, rgba(8,10,14,.35) 45%, rgba(8,10,14,0) 72%); }
 .w.ko { font-family: "MoR", sans-serif; }
 .w.em { font-family: "MoB", sans-serif; }
 .w.en { font-family: "Ita", serif; font-size: 1.5em; letter-spacing: .01em; text-transform: uppercase; }
@@ -102,6 +106,7 @@ const screens = SCREENS.map((sc) => {
   const box = document.createElement('div');
   box.className = 'scene ' + sc.kind;
   const roles = rolesFor(sc);
+  const rowEls = {};
   sc.words.forEach((w, j) => {
     const span = document.createElement('span');
     span.className = 'w ' + roles[j].join(' ');
@@ -109,10 +114,13 @@ const screens = SCREENS.map((sc) => {
     let html = w.t;
     if (sc.kind === 'hook' && HOOK.has(k)) html = `<span class="amber">${w.t}</span>`;
     span.innerHTML = html;
-    box.appendChild(span);
+    const ri = w.row || 0;
+    if (!rowEls[ri]) { rowEls[ri] = document.createElement('div'); rowEls[ri].className = 'row'; box.appendChild(rowEls[ri]); }
+    rowEls[ri].appendChild(span);
   });
-  if (sc.kind === 'hook') { const g = document.createElement('span'); g.className = 'glyph'; g.textContent = '✦'; box.appendChild(g); }
+  if (sc.kind === 'hook') { const g = document.createElement('span'); g.className = 'glyph'; g.textContent = '✦'; (rowEls[0] || box).appendChild(g); }
   box.dataset.size = sizeFor(sc);
+  if (sc.pos) { box.style.left = sc.pos[0] + '%'; box.style.top = sc.pos[1] + '%'; }
   stage.insertBefore(box, fx);
   return { box, spans: [...box.querySelectorAll('.w')] };
 });

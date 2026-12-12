@@ -1,37 +1,79 @@
 # Builds scenes.json from ../words.tsv.
-# A screen (group) holds up to 3 eojeol. Each eojeol pops in on its own word start.
-# The whole screen changes when the next group starts.
+# One screen per lyric line (SRT line), so a line never shares a screen with the next line.
+# Exception: the first two lines (줄내림 1–2, one 소절) share one screen, shown as two rows.
+# Lines longer than 4 eojeol are split into two rows inside the same screen.
+# Each eojeol pops in on its own word start. Screens hold until the next line or 2s after the last word.
+# Dance break (94–123.35s): no text at all; the break is visual only.
+# Optional per-screen "pos" [x%, y%] places the screen clear of the object; default is centre.
 import json, csv, re
-HOOK = {"clear", "close", "line", "morning", "light"}  # amber hook words (max 5)
-MAX_PER_SCREEN = 3
+HOOK = {"clear", "close", "line", "morning", "light"}  # amber hook words
+HOLD_AFTER = 2.0    # seconds a screen stays after its last word (capped by the next screen)
+ROW_MAX = 6         # eojeol per visual row before wrapping (lines are kept on one row)
+DEFAULT_POS = [26, 46]   # left of centre: the object sits right of centre in most shots
+POS = {                  # frame review overrides: screen start (s) -> [x%, y%]
+    45.14: [50, 16], 46.96: [50, 16], 48.90: [50, 16], 50.56: [50, 16],   # object centred: text in top band
+    52.34: [50, 84],                                                       # hook line in bottom band
+    69.88: [50, 16],                                                       # rings at both edges
+    71.70: [74, 46],                                                       # rings on the left
+    78.94: [50, 16],                                                       # rings centre-left
+    86.56: [24, 46], 88.26: [24, 46],                                      # rings reaching the left
+    90.14: [50, 16],
+    92.02: [50, 88],                                                       # glowing ring fills centre
+}
+
 rows = list(csv.DictReader(open('../words.tsv', encoding='utf-8'), delimiter='\t'))
-# intro credit: "NØX Present" only (no song title); small, thin, left third, 0:02–0:12.9 (motion-design BLURRED_KEYFRAMES)
-groups = [{"s": 2.0, "e": 12.9, "kind": "title", "words": [{"t": "NØX", "s": 2.0}, {"t": "Present", "s": 2.4}]}]
+
+# intro credit: "NØX Present" only
+groups = [{"s": 2.0, "e": 12.9, "kind": "title", "words": [{"t": "NØX", "s": 2.0, "row": 0}, {"t": "Present", "s": 2.4, "row": 0}]}]
+
+# group the word rows by SRT line
+lines = []
 i = 0
 while i < len(rows):
     line = rows[i]['line']; line_rows = []
     while i < len(rows) and rows[i]['line'] == line:
         line_rows.append(rows[i]); i += 1
-    # an all-English line of up to 5 eojeol stays on one screen ("Nothing's clear but you tonight");
-    # each eojeol still pops on its own start
-    all_latin = all(re.search(r"[A-Za-z]", r['word']) for r in line_rows)
-    step = 5 if (all_latin and len(line_rows) <= 5) else MAX_PER_SCREEN
-    for k in range(0, len(line_rows), step):
-        chunk = line_rows[k:k+step]
-        words = [{"t": c['word'], "s": round(float(c['start']), 2)} for c in chunk]
-        keys = [re.sub(r"[^a-z]", "", c['word'].lower()) for c in chunk]
-        latin = any(re.search(r"[A-Za-z]", c['word']) for c in chunk)
-        kind = "hook" if any(x in HOOK for x in keys) else ("latin" if latin else "ko")
-        last_end = round(float(chunk[-1]['end']), 2)
-        groups.append({"s": words[0]['s'], "e": last_end + 0.25, "kind": kind, "words": words})
-# dance break (PLAN §5-5): one large fragment per break clip, popped on the beat
-BREAK_STARTS = [94.0, 97.83, 101.42, 105.02, 108.62, 112.22, 115.82, 119.42, 123.35]
-BREAK_WORDS = ["Blurred", "clear", "close", "line", "light", "morning", "Stay", "tonight"]
-for k in range(8):
-    w = BREAK_WORDS[k]
-    kind = "hook" if w.lower() in HOOK else "latin"
-    groups.append({"s": BREAK_STARTS[k] + 0.12, "e": BREAK_STARTS[k + 1] - 0.05, "kind": kind,
-                   "words": [{"t": w, "s": BREAK_STARTS[k] + 0.12}], "break": True})
+    lines.append(line_rows)
+
+def row_split(words):
+    """Split a line into two visual rows when it is longer than 10 characters, cutting where the two rows balance."""
+    n = len(words)
+    lens = [len(re.sub(r"\s", "", w['word'])) for w in words]
+    chars = sum(lens)
+    if n <= 1 or (chars <= 10 and n <= ROW_MAX):
+        return [words]
+    best_k, best_d = 1, None
+    for k in range(1, n):
+        d = abs(sum(lens[:k]) - sum(lens[k:]))
+        if best_d is None or d < best_d:
+            best_k, best_d = k, d
+    return [words[:best_k], words[best_k:]]
+
+def make_screen(line_groups):
+    """line_groups: list of SRT lines that share one screen (each becomes its own row set)."""
+    words = []; row = 0; start = None; last_end = None
+    for line_rows in line_groups:
+        for r in row_split(line_rows):
+            for c in r:
+                w = {"t": c['word'], "s": round(float(c['start']), 2), "row": row}
+                words.append(w)
+            row += 1
+        start = start if start is not None else float(line_rows[0]['start'])
+        last_end = float(line_rows[-1]['end'])
+    keys = [re.sub(r"[^a-z]", "", w['t'].lower()) for w in words]
+    latin = any(re.search(r"[A-Za-z]", w['t']) for w in words)
+    kind = "hook" if any(k in HOOK for k in keys) else ("latin" if latin else "ko")
+    return {"s": round(start, 2), "e": round(last_end + HOLD_AFTER, 2), "kind": kind, "words": words}
+
+# first two SRT lines = one 소절 (one screen, two rows)
+groups.append(make_screen([lines[0], lines[1]]))
+for line_rows in lines[2:]:
+    groups.append(make_screen([line_rows]))
+
+for g in groups:
+    if g['kind'] == 'title':
+        continue
+    g['pos'] = POS.get(g['s'], DEFAULT_POS)
 groups.sort(key=lambda g: g['s'])
 json.dump(groups, open('scenes.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=0)
 print(len(groups), 'screens;', sum(len(g['words']) for g in groups), 'eojeol')
