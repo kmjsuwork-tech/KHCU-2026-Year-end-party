@@ -1218,7 +1218,8 @@ const SCREENS = [
 26,
 46
 ],
-"ink": "light"
+"ink": "light",
+"anchor": "left"
 },
 {
 "s": 126.22,
@@ -1245,7 +1246,8 @@ const SCREENS = [
 26,
 46
 ],
-"ink": "light"
+"ink": "light",
+"anchor": "left"
 },
 {
 "s": 129.78,
@@ -1272,7 +1274,8 @@ const SCREENS = [
 26,
 46
 ],
-"ink": "light"
+"ink": "light",
+"anchor": "left"
 },
 {
 "s": 133.85,
@@ -1314,7 +1317,8 @@ const SCREENS = [
 26,
 46
 ],
-"ink": "light"
+"ink": "light",
+"anchor": "left"
 },
 {
 "s": 138.65,
@@ -1346,7 +1350,8 @@ const SCREENS = [
 26,
 46
 ],
-"ink": "light"
+"ink": "light",
+"anchor": "left"
 },
 {
 "s": 142.56,
@@ -1373,7 +1378,8 @@ const SCREENS = [
 26,
 46
 ],
-"ink": "light"
+"ink": "light",
+"anchor": "left"
 },
 {
 "s": 145.45,
@@ -1405,7 +1411,8 @@ const SCREENS = [
 26,
 46
 ],
-"ink": "light"
+"ink": "light",
+"anchor": "left"
 },
 {
 "s": 147.25,
@@ -1427,7 +1434,8 @@ const SCREENS = [
 26,
 46
 ],
-"ink": "light"
+"ink": "light",
+"anchor": "left"
 },
 {
 "s": 147.68,
@@ -1464,7 +1472,8 @@ const SCREENS = [
 26,
 46
 ],
-"ink": "light"
+"ink": "light",
+"anchor": "left"
 },
 {
 "s": 149.42,
@@ -1501,7 +1510,8 @@ const SCREENS = [
 26,
 46
 ],
-"ink": "light"
+"ink": "light",
+"anchor": "left"
 },
 {
 "s": 151.45,
@@ -1523,7 +1533,8 @@ const SCREENS = [
 26,
 46
 ],
-"ink": "light"
+"ink": "light",
+"anchor": "left"
 },
 {
 "s": 153.08,
@@ -1550,7 +1561,8 @@ const SCREENS = [
 26,
 46
 ],
-"ink": "light"
+"ink": "light",
+"anchor": "left"
 },
 {
 "s": 154.8,
@@ -1577,7 +1589,8 @@ const SCREENS = [
 26,
 46
 ],
-"ink": "light"
+"ink": "light",
+"anchor": "left"
 },
 {
 "s": 156.66,
@@ -1609,7 +1622,8 @@ const SCREENS = [
 26,
 46
 ],
-"ink": "light"
+"ink": "light",
+"anchor": "left"
 },
 {
 "s": 158.54,
@@ -1641,7 +1655,8 @@ const SCREENS = [
 30,
 46
 ],
-"ink": "light"
+"ink": "light",
+"anchor": "left"
 },
 {
 "s": 160.3,
@@ -1678,7 +1693,8 @@ const SCREENS = [
 26,
 46
 ],
-"ink": "light"
+"ink": "light",
+"anchor": "left"
 },
 {
 "s": 162.12,
@@ -1715,7 +1731,8 @@ const SCREENS = [
 26,
 46
 ],
-"ink": "light"
+"ink": "light",
+"anchor": "left"
 },
 {
 "s": 163.86,
@@ -1752,7 +1769,8 @@ const SCREENS = [
 26,
 46
 ],
-"ink": "light"
+"ink": "light",
+"anchor": "left"
 }
 ];
 const TRANSITIONS = [
@@ -1847,7 +1865,10 @@ screens.forEach(({ box }, i) => {
   const size = parseFloat(box.dataset.size || 1);
   const w = box.offsetWidth * size, h = box.offsetHeight * size;
   let x = sc.pos[0] / 100 * 1920, y = sc.pos[1] / 100 * 1080;
-  if (x - w / 2 < SAFE.x0 || x + w / 2 > SAFE.x1) { x = 960; y = 0.84 * 1080; }
+  if (sc.anchor === 'left') {
+    // left-anchored: slide right only as far as needed to stay in the safe area, never drop down
+    if (x - w / 2 < SAFE.x0) x = SAFE.x0 + w / 2;
+  } else if (x - w / 2 < SAFE.x0 || x + w / 2 > SAFE.x1) { x = 960; y = 0.84 * 1080; }
   if (y + h / 2 > SAFE.y1) y = SAFE.y1 - h / 2;
   if (y - h / 2 < SAFE.y0) y = SAFE.y0 + h / 2;
   box.style.left = (x / 1920 * 100) + '%';

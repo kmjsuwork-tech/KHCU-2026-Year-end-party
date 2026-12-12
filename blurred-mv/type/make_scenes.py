@@ -76,6 +76,7 @@ for line_rows in lines[2:]:
 import os
 INK = json.load(open('ink.json', encoding='utf-8')) if os.path.exists('ink.json') else {}
 BREAK_START = 94.0   # no lyric may be on screen once the dance break starts
+LADDER_START = 123.0  # the ladder section (4막) begins after the break; text is left-anchored from here
 for g in groups:
     if g['kind'] != 'title' and g['s'] < BREAK_START:
         g['e'] = min(g['e'], BREAK_START - 0.2)
@@ -84,6 +85,10 @@ for g in groups:
         continue
     g['pos'] = POS.get(g['s'], DEFAULT_POS)
     g['ink'] = INK.get(str(g['s']), 'light')   # from ink.py: dark ink over bright footage
+    # from the ladder section (after the dance break) the text stays on the left
+    if g['s'] >= LADDER_START:
+        g['anchor'] = 'left'
+        g['pos'] = [DEFAULT_POS[0], g['pos'][1]] if g['pos'] == DEFAULT_POS else g['pos']
 groups.sort(key=lambda g: g['s'])
 json.dump(groups, open('scenes.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=0)
 print(len(groups), 'screens;', sum(len(g['words']) for g in groups), 'eojeol')
