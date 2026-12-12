@@ -72,6 +72,10 @@ for line_rows in lines[2:]:
 
 import os
 INK = json.load(open('ink.json', encoding='utf-8')) if os.path.exists('ink.json') else {}
+BREAK_START = 94.0   # no lyric may be on screen once the dance break starts
+for g in groups:
+    if g['kind'] != 'title' and g['s'] < BREAK_START:
+        g['e'] = min(g['e'], BREAK_START - 0.2)
 for g in groups:
     if g['kind'] == 'title':
         continue
