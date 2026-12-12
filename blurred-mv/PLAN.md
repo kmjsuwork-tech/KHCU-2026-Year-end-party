@@ -100,7 +100,7 @@ SRT 줄 번호는 `blurred.srt` 기준입니다. 구간 이름은 제공하신 �
 
 | 구간 | 프롬프트 (머리말 뒤에 붙임) |
 |---|---|
-| intro | `a single sheer silk drape lifting slowly in still air, slow-breathing haze of pale light, one thin amber seam at the frame edge` |
+| intro | `cold haze deep in the frame, distant light slowly blooming and smearing, one thin amber seam at the frame edge` |
 | verse1 | `soft halo bloom drifting across a dark blue-grey field, light smearing then settling into one soft edge` |
 | pre1 | `humid haze thickening over a cold surface, texture breathing in and out of focus, amber glow dimming` |
 | verse2 | `light refracted in layers, a faint diagonal sheen moving slowly through soft blur` |
@@ -123,7 +123,7 @@ SRT 줄 번호는 `blurred.srt` 기준입니다. 구간 이름은 제공하신 �
 | chorus2 | `several sharp bands of clarity across the haze, warm amber spreading behind them, more light than chorus one` |
 | outro | `the haze fully lifted, an open warm amber field, slow fade to darkness` |
 
-영상 지시(Loop): 카메라는 고정하거나 아주 느린 전진만 씁니다. 움직임은 빛과 재질에서만 나옵니다. 시작 프레임과 끝 프레임에 같은 이미지를 넣습니다. 브레이크 클립은 Loop 없이 짧게 생성해도 됩니다.
+영상 지시(Chain): 카메라는 고정하거나 아주 느린 전진만 씁니다. 움직임은 빛과 재질에서만 나옵니다. 키프레임 K0–K22를 만들고 클립 n은 Kn에서 Kn+1로 이어집니다. 브레이크 클립은 짧게 생성해도 됩니다. (2026-12-12 정정: 루프 방식 폐기)
 
 ## 6. 확인이 필요한 항목
 
@@ -146,7 +146,7 @@ SRT 줄 번호는 `blurred.srt` 기준입니다. 구간 이름은 제공하신 �
 ### 오브제 (승인됨)
 
 하이패션 원칙에 따라 오브제는 1곳으로 제한합니다. 사용자가 승인했습니다.
-- 인트로: 바람에 흔들리는 실크 천 한 장(1곳). 나중에 사용자가 수정할 수 있습니다.
+- 인트로: 실크 사용 중지(2026-12-12 정정). 차가운 안개 속 먼 빛 번짐으로 대체.
 
 그 밖의 장면에는 오브제를 쓰지 않습니다.
 
@@ -164,6 +164,9 @@ SRT 줄 번호는 `blurred.srt` 기준입니다. 구간 이름은 제공하신 �
 
 1. 구간 이름: 4줄 묶음 기준(확정). 파일 이름은 `시작_가사` 형식(확정).
 2. 브레이크 비트와 드롭 1:48.6: 현재 값 유지. 사용자가 나중에 귀로 확인합니다.
-3. 인트로 실크 천 오브제: 승인.
+3. 인트로 실크 천 오브제: 승인 후 철회(2026-12-12). 실크는 어느 클립에도 쓰지 않음.
+6. 인트로 크레딧: 곡 제목 없음. "NØX Present"만 1.5초부터 표시(작고 얇게).
+7. 클립 연결 방식: 루프 대신 체인. 키프레임 23장(K0–K22), 클립 n은 Kn→Kn+1. 길이는 bg-timeline.py build --fit stretch로 맞춤.
+8. 1막 전경은 습기 결, 1→2막 연결은 "유체 삼킴"(습기 결이 렌즈를 덮었다 걷힘). 6막 구성: 냉기 / 굴절 / 간주 / 잿빛 / 앰버·댄스브레이크 / 심연 / 새벽. (motion-design-studio 세션 지침 기준, 커밋 572f783)
 4. 단어 단위 타이밍: 완료(§8).
 5. 폰트 규칙: 기본과 강조는 서로 다른 패밀리여야 한다는 규칙 폐기. 한 화면 최대 폰트 패밀리 2개는 유지. 더하기펜 제거, 한글 강조는 모험가 B. 영문은 전부 대문자(Italiana 기본, Anton 강조).

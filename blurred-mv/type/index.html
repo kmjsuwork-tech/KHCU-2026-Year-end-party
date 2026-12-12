@@ -47,13 +47,17 @@ html, body { margin: 0; background: #000; }
 <script>
 const SCREENS = [
 {
-"s": 1.0,
-"e": 13.0,
+"s": 1.5,
+"e": 5.0,
 "kind": "title",
 "words": [
 {
-"t": "Blurred",
-"s": 1.0
+"t": "NØX",
+"s": 1.5
+},
+{
+"t": "Present",
+"s": 1.9
 }
 ]
 },
@@ -1585,6 +1589,7 @@ const isEn = t => /[A-Za-z]/.test(t);
 const isChorus = s => (s >= 40 && s < 54.5) || (s >= 151 && s < 165.9);
 
 function sizeFor(sc) {
+  if (sc.kind === 'title') return 0.42;
   if (sc.kind === 'hook') return 1.0;
   if (isChorus(sc.s)) return 1.15;
   if ((sc.s >= 20.5 && sc.s < 29.2) || (sc.s >= 75.8 && sc.s < 83.3)) return 0.85;
