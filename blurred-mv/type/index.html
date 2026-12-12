@@ -1600,7 +1600,7 @@ function rolesFor(sc) {
     if (sc.kind === 'title') return ['title'];
     if (sc.break) return ['brk'];
     if (isKo(t)) {
-      if (!mixed && isChorus(sc.s) && j === 0) return ['ko', 'em'];           // 더하기펜 (강조)
+      if (!mixed && isChorus(sc.s)) return ['ko', 'em'];                       // 더하기펜 only: whole Korean chorus screen
       return ['ko'];                                                            // 모험가 Regular (기본)
     }
     if (isEn(t)) {
